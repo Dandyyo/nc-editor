@@ -125,6 +125,7 @@ Kjør bare testen det gjelder underveis. Runner kjører `alt` til slutt.
 - Spør aldri disken i tegningen av et vindu. En nettverksmappe som er borte, kan bruke et halvt minutt. Se `diskStat` i `app_ribbon.cpp`.
 - `xvfb-run -a` kan gi to samtidige tester samme skjerm, og da feiler de uten grunn. `kjor.py` gir derfor hver sitt nummer å lete fra.
 - Wine stopper ved start med enkelte miljøvariabler satt. `tests/kjor.py` starter det derfor med tomt miljø (`env -i`).
+- Wine dreper (kode 137) et program som ikke er helt borte et halvt sekund etter at det avsluttet selv. Det stoppet Runner i 2.15.0. Programmet skriver derfor «test: slutt» aller sist, og `kjor.py` godtar 137 bare når linjen står der.
 - I libc++ er leddene i en `fs::path` midlertidige: `for (const fs::path& q : p)`, ikke `auto&`. Det stoppet Runner i byggingen av 2.14.0.
 - Zig slår av grensesjekkene i libc++ på to steder (`_LIBCPP_HARDENING_MODE` og `_LIBCPP_ASSERTION_SEMANTIC_DEFAULT`); begge må settes. `nccli --grensetest` skal krasje, og byggeskriptene kontrollerer det.
 

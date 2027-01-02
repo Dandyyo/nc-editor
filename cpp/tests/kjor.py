@@ -155,6 +155,10 @@ def gui(skript, win=False):
             else: x += ['build-san/chiphappens']
             k, u = kjor(x + ['--test', f'{d}/{i}.txt'], f'{logg}-{i}', 1200, XDG_CONFIG_HOME=f'{d}/cfg', ASAN_OPTIONS='detect_leaks=0',
                         PATH=os.path.abspath('tests/gui/falsk') + ':' + os.environ['PATH'])  # eget filvalgvindu som svarer selv
+            # wineserver sender SIGKILL når en prosess ikke er helt borte et halvt sekund etter at den har avsluttet seg selv. På en
+            # travel maskin rekker ikke Linux å rydde så fort. Programmet skriver «test: slutt» aller sist, så et krasj, en prosess
+            # som henger eller en som drepes før det, feiler fortsatt
+            if win and k == 137 and re.search(r'^test: slutt\s*$', u, re.M): k = 0
             feil = re.findall(r'^.*(?:ERROR: Addr|runtime error|^AVVIK|terminate called|finner ikke|Assertion).*$', u, re.M)
             if k or feil: return False, f'kode {k}, se {UT}/{logg}-{i}.log\n' + '\n'.join(feil[:12] or [u[-1500:]])
         return True, ''

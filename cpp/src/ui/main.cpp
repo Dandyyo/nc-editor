@@ -746,6 +746,7 @@ int main(int argc, char** argv) {
   app.cfgDir = files::configDir();
   lang::english((const char*)en_json);
   bool test = std::find(args.begin(), args.end(), "--test") != args.end();
+  if (test) std::atexit([] { std::fprintf(stderr, "test: slutt\n"); });  // det siste programmet gjør. Står den i loggen, avsluttet programmet selv
   if (!test) setLanguage(app.O, systemLang());  // første start. Er det lagret innstillinger, bestemmer de
   app.readMachines(true);
   app.loadSettings();
