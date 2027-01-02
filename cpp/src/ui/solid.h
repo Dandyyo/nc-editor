@@ -101,5 +101,5 @@ Solid solidAt(const SolidRun& run, const nc::Machine& m, int pos);
 std::array<double, 3> toMain(const SubXf& xf, int sp, double x, double y, double z);
 
 // Forslag til emne og plassering av andre spindel ut fra banen
-struct SolidGuess { double d = 0, l = 0, z = 0, subL = 0; bool hasSub = false; };
+struct SolidGuess { double d = 0, l = 0, z = 0, subL = 0; bool hasSub = false; bool box = false; double b[6] = {0, 0, 0, 0, 0, 0}; };  // box: fresemaskin, der b er x0, x1, y0, y1, z0 og z1
 SolidGuess guessStock(const nc::Machine& m, const std::vector<ToolDef>* defs = nullptr);

@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "nakamura-ntrx",
+  "name": "Nakamura-Tome NTRX / Super NTX",
+  "maker": "Nakamura-Tome",
+  "type": "turn-mill",
+  "based_on": "nakamura-wt",
+  "note": {
+    "nb": "Fresehode med B-akse. M-kodene for fresespindelen og andre spindel er ikke kjent og må legges inn. Turtall og tider er anslått.",
+    "en": "Milling head with a B axis. The M codes for the milling spindle and the second spindle are not known and must be filled in. Speeds and times are estimated."
+  },
+  "axes": {"b_zero_angle": 90},
+  "spindles": {
+    "max_rpm": {"tool": 12000, "main": 4500, "sub": 4500}
+  },
+  "time": {"rapX": 40000, "rapY": 26000, "rapZ": 40000, "toolChange": 6},
+  "chuck_inch": {"main": 8, "sub": 8}
+}

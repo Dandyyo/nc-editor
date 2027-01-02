@@ -1,69 +1,116 @@
 #include "machines.h"
+
+#include <algorithm>
+#include <atomic>
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <tuple>
+
+#include "../../gen/maskiner.h"
 #include "i18n.h"
+#include "machinefile.h"
+#include "util.h"
 
 namespace nc {
 
-static std::vector<MachineDef> table() {
-  std::vector<MachineDef> r;
-  {
+namespace {
+struct List { std::vector<MachineDef> v, std_; int gen = 0; };
+std::mutex mu;
+std::vector<std::unique_ptr<List>> all;  // også de gamle: pekere til en MachineDef skal alltid være gyldige
+std::atomic<const List*> now{nullptr};
+
+// Slår sammen filene. «based_on» kan peke på en annen egen maskin, så de leses i den rekkefølgen de trenger hverandre
+std::unique_ptr<List> build(const std::vector<MachineText>& own, std::vector<MachineError>& err) {
+  struct Src { MachineFile f; bool own; int state = 0; MachineDef d; };  // state: 0 ikke lest, 1 leses, 2 ferdig, 3 feil
+  std::vector<std::unique_ptr<Src>> src;
+  std::map<std::string, Src*> byId;
+  std::vector<std::pair<std::string, std::string>> words;
+  std::map<std::string, Src*> standard;
+  auto add = [&](const MachineText& t, bool mine) {
+    auto s = std::make_unique<Src>();
+    s->own = mine;
+    std::string e;
+    if (!readMachineFile(t.file, t.text, s->f, e)) { err.push_back({t.file, e}); return; }
+    auto& slot = byId[s->f.id];
+    if (slot && slot->own) { err.push_back({t.file, tr("id-en brukes alt i ") + slot->f.file}); return; }
+    slot = s.get();  // en egen fil med samme id som en standardmaskin gjelder i stedet for den
+    if (!mine) standard[s->f.id] = s.get();
+    src.push_back(std::move(s));
+  };
+  for (auto& t : standardMachines()) add(t, false);
+  for (auto& t : own) add(t, true);
+  std::function<bool(Src&)> make = [&](Src& s) {
+    if (s.state >= 2) return s.state == 2;
+    if (s.state == 1) { err.push_back({s.f.file, tr("based_on går i ring")}); s.state = 3; return false; }
+    s.state = 1;
     MachineDef d;
-    d.id = "maz"; d.name = N_("Mazak Integrex"); d.ref = "Integrex";
-    d.note = N_("Tidsmodellen er stilt inn etter et virkelig program (1 t 18 min).");
-    d.sysA = false; d.mazatrol = true; d.g92S = true; d.g75bore = true; d.g109 = true; d.matrix = true; d.waitLo = 950; d.waitHi = 997;
-    d.mt = true; d.uIsC = true; d.tcpOpt = true;
-    d.spin = {{3, 0}, {4, 0}, {203, 1}, {204, 1}, {303, 2}, {304, 2}}; d.stop = {{5, 0}, {205, 1}, {305, 2}};
-    d.sub1 = 901; d.sub2 = 902; d.cOff = {202, 302, 203, 204, 303, 304};
-    d.smax[0] = 12000; d.smax[1] = 3300; d.smax[2] = 4000;  // datablad for i-450H S
-    d.lim = {N_("Fyll inn for Integrex i-450H S"), N_("B −30 til 210 og Y ±150, fra Mazaks datablad.\nX og Z avhenger av nullpunktet og verktøylengden, og må settes selv."), "-30", "210", "-150", "150"};
-    d.snippets = {
-        {N_("Sikker start"), "G21G90G40G80G49\nG69G18\nG0G53X0.Y0.\nG53Z0."},
-        {N_("Dreieverktøy"), "( OPERASJON: DREIING )\nG90G40G80\nT001.01M6\nG0B0.\nG54\nM202\nG97S500M203\nG18\nG0X100.Z5."},
-        {N_("Freseverktøy"), "( OPERASJON: FRESING )\nG90G40G80\nT001.01M6\nG54\nM200\nG97S3000M3\nG17\nG0X0.Y0.Z50."},
-        {N_("Parker og avslutt"), "M5\nM205\nG0G53X0.Y0.\nG53Z0.\nM30"}};
-    r.push_back(d);  // verdiene i TimeCfg gjelder Integrex
+    if (!s.f.based.empty()) {
+      auto it = (s.own ? byId : standard).find(s.f.based);  // standardmaskinene endres ikke av brukerens utgaver
+      Src* b = it == (s.own ? byId : standard).end() ? nullptr : it->second;
+      if (b == &s) b = standard.count(s.f.based) ? standard[s.f.based] : nullptr;  // en egen utgave av en standardmaskin bygger på den
+      if (!b || b == &s) { err.push_back({s.f.file, tr("finner ikke maskinen i based_on: ") + s.f.based}); s.state = 3; return false; }
+      if (!make(*b)) { if (s.state != 3) err.push_back({s.f.file, tr("maskinen i based_on har feil: ") + s.f.based}); s.state = 3; return false; }
+      d = b->d;
+      d.detect.clear();
+    }
+    std::string e;
+    if (!applyMachineFile(s.f, d, e, &words)) { err.push_back({s.f.file, e}); s.state = 3; return false; }
+    d.own = s.own;
+    s.d = std::move(d);
+    s.state = 2;
+    return true;
+  };
+  auto l = std::make_unique<List>();
+  for (auto& s : src) make(*s);
+  for (auto& s : src) {
+    if (s->state != 2) continue;
+    if (!s->own) l->std_.push_back(s->d);
+    Src* w = byId[s->f.id];
+    if (w != s.get() && w->state == 2) continue;  // erstattet av brukerens egen. Har den feil, brukes standardmaskinen
+    l->v.push_back(s->d);
   }
-  {
-    MachineDef d;
-    d.id = "ntx"; d.name = N_("DMG Mori NTX"); d.ref = "NTX";
-    d.note = N_("Tidene er anslått for NTX 1000/2000. M-kodene for fresespindelen er ikke bekreftet.");
-    d.g361 = true; d.peckFrac = true; d.waitLo = 100; d.waitHi = 197;
-    d.mt = true; d.b0 = 90;
-    d.spin = {{3, 1}, {4, 1}, {13, 0}, {14, 0}, {203, 2}, {204, 2}}; d.stop = {{5, 0}, {5, 1}, {205, 2}}; d.millKnown = false;
-    d.sub1 = 303; d.sub2 = 304; d.cOff = {3, 4, 46, 246, 203, 204};
-    auto& c = d.time;
-    c.rapX = 50000; c.rapY = 40000; c.rapZ = 50000; c.rapB = 10800; c.rapC = 36000; c.toolChange = 6; c.turret = 1;
-    d.snippets = {{N_("Sikker start"), "G21 G40 G80 G49 G99\nG18\nG53 X0. Y0.\nG53 Z0."}, {N_("Parker og avslutt"), "M5\nG53 X0. Y0.\nG53 Z0.\nM30"}};
-    r.push_back(d);
-  }
-  {
-    MachineDef d;
-    d.id = "fl"; d.name = N_("Fanuc dreiebenk C/Y"); d.ref = "Fanuc dreiebenk";
-    d.note = N_("Tidene er anslått.");
-    d.sysAx = "XZCY";
-    auto& c = d.time;
-    c.rapX = 24000; c.rapY = 10000; c.rapZ = 30000; c.rapC = 36000; c.turret = 1.0; c.toolChange = 1.0; c.spAccTurn = 1000; c.spAccMill = 5000;
-    d.snippets = {{N_("Sikker start"), "G21 G40 G80 G97 G99\nG28 U0.\nG28 W0."}, {N_("Programslutt"), "M5\nM9\nG28 U0.\nG28 W0.\nM30"}};
-    r.push_back(d);
-  }
-  {
-    MachineDef d;
-    d.id = "qt"; d.name = N_("Mazak QuickTurn C/Y"); d.ref = "QuickTurn";
-    d.note = N_("Tidene er anslått for QuickTurn 250MY.");
-    d.mazatrol = true; d.tail = true; d.cOff = {3, 4, 202};
-    d.spin = {{3, 1}, {4, 1}, {203, 0}, {204, 0}}; d.stop = {{5, 0}, {5, 1}, {205, 0}};
-    auto& c = d.time;
-    c.rapX = 30000; c.rapY = 10000; c.rapZ = 33000; c.rapC = 36000; c.turret = 0.6; c.toolChange = 0.6; c.spAccTurn = 1500; c.spAccMill = 6000;
-    d.snippets = {{N_("Sikker start"), "G21 G40 G80 G97 G99\nG28 U0.\nG28 W0."}, {N_("Programslutt"), "M5\nM9\nG28 U0.\nG28 W0.\nM30"}};
-    r.push_back(d);
-  }
-  return r;
+  i18n::addAll(words);
+  auto key = [](const MachineDef& m) { return std::make_tuple(!m.own, lower(m.maker), lower(m.name), m.id); };
+  std::stable_sort(l->v.begin(), l->v.end(), [&](const MachineDef& a, const MachineDef& b) { return key(a) < key(b); });
+  return l;
 }
-const std::vector<MachineDef>& machines() { static const auto t = table(); return t; }
+const List& cur() {
+  if (const List* l = now.load(std::memory_order_acquire)) return *l;
+  std::lock_guard<std::mutex> g(mu);
+  if (const List* l = now.load(std::memory_order_acquire)) return *l;
+  std::vector<MachineError> e;
+  all.push_back(build({}, e));
+  now.store(all.back().get(), std::memory_order_release);
+  return *all.back();
+}
+}  // namespace
+
+const std::vector<MachineText>& standardMachines() {
+  static const auto t = [] { std::vector<MachineText> r; for (int i = 0; i < maskinfiler_n; i++) r.push_back({maskinfiler[i].navn, std::string((const char*)maskinfiler[i].data, maskinfiler[i].len)}); return r; }();
+  return t;
+}
+std::vector<MachineError> loadMachines(const std::vector<MachineText>& own) {
+  std::vector<MachineError> e;
+  std::lock_guard<std::mutex> g(mu);
+  auto l = build(own, e);
+  l->gen = all.empty() ? 0 : all.back()->gen + 1;
+  all.push_back(std::move(l));
+  now.store(all.back().get(), std::memory_order_release);
+  return e;
+}
+const std::vector<MachineDef>& machines() { return cur().v; }
+int machinesGen() { return cur().gen; }
+const MachineDef* standardDef(const std::string& id) { for (auto& m : cur().std_) if (m.id == id) return &m; return nullptr; }
 bool knownMachine(const std::string& id) { for (auto& m : machines()) if (m.id == id) return true; return false; }
 const MachineDef& machineDef(const std::string& id) {
   for (auto& m : machines()) if (m.id == id) return m;
-  static const MachineDef mill = [] { MachineDef d; d.id = "mill"; d.name = N_("Fres"); d.sysA = false; d.cOff.clear(); return d; }();
-  return id == "mill" ? mill : *[] { for (auto& m : machines()) if (m.id == "fl") return &m; return &machines()[0]; }();
+  static const MachineDef mill = [] { MachineDef d; d.id = "mill"; d.name = N_("Fres"); d.mill = true; d.sysA = false; d.cOff.clear(); return d; }();
+  static const MachineDef plain = [] { MachineDef d; d.id = "fl"; d.name = "fl"; return d; }();  // bare hvis fl.json skulle mangle
+  if (id == "mill") return mill;
+  for (auto& m : machines()) if (m.id == "fl") return m;
+  return plain;
 }
 
 }  // namespace nc

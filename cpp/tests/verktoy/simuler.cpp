@@ -71,7 +71,7 @@ int main(int argc, char** argv) {
   run.defs = toolDefs(m, &a, {}, {}, &names, &texts);inferGrooves(m,run.defs);
   for (size_t i = 0; i < run.defs.size(); i++) std::printf("  %-10s %-12s R%.2f ang %.0f w %.1f  [%s]\n", names[i].c_str(), toolKindName(run.defs[i].kind), run.defs[i].R, run.defs[i].ang, run.defs[i].w, texts[i].c_str());
   run.xf.L = SL;
-  run.start.initCyl(Z, L, D, 0);
+  if (g.box && argc <= 3) run.start.initBox(g.b[0], g.b[1], g.b[2], g.b[3], g.b[4], g.b[5]); else run.start.initCyl(Z, L, D, 0);
   std::printf("rutenett %d x %d x %d, h %.3f, %.0f MB\n", run.start.n[0], run.start.n[1], run.start.n[2], run.start.h, run.start.bytes()/1e6);
   double v0 = run.start.volume();
   {std::vector<ToolInfo> TI(run.defs.size());for(size_t q=0;q<TI.size();q++){TI[q].geo.r=compRadius(run.defs[q]);TI[q].geo.comp=run.defs[q].comp;}run.comp=compensate(m,TI);} runSolid(run, m);

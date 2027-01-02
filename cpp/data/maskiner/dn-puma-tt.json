@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "id": "dn-puma-tt",
+  "name": {"nb": "DN Solutions Puma TT (to revolvere)", "en": "DN Solutions Puma TT (two turrets)"},
+  "maker": "DN Solutions",
+  "type": "lathe",
+  "based_on": "dn-puma",
+  "note": {
+    "nb": "Ventekodene er M900–M999. Turtall og tider er anslått for TT1800.",
+    "en": "The waiting codes are M900–M999. Speeds and times are estimated for the TT1800."
+  },
+  "source": "https://www.helmancnc.com/doosan-tt-series-m-code-list/",
+  "control": {
+    "wait_m": [900, 999]
+  },
+  "spindles": {
+    "max_rpm": {"tool": 5000, "main": 5000, "sub": 5000}
+  },
+  "time": {"rapX": 20000, "rapZ": 40000},
+  "chuck_inch": {"main": 8, "sub": 8},
+  "codes": [
+    {
+      "code": "M33",
+      "title": {"nb": "Roterende verktøy med klokken", "en": "Live tool spindle forward"},
+      "insert": "M33 S2000"
+    },
+    {
+      "code": "M34",
+      "title": {"nb": "Roterende verktøy mot klokken", "en": "Live tool spindle reverse"},
+      "insert": "M34 S2000"
+    },
+    {
+      "code": "M35",
+      "title": {"nb": "Roterende verktøy stopp / C-akse valgt", "en": "Live tool spindle stop / C axis selected"}
+    },
+    {
+      "code": "M103",
+      "title": {"nb": "Andre spindel med klokken", "en": "Right spindle forward"}
+    },
+    {
+      "code": "M104",
+      "title": {"nb": "Andre spindel mot klokken", "en": "Right spindle reverse"}
+    },
+    {
+      "code": "M105",
+      "title": {"nb": "Andre spindel stopp", "en": "Right spindle stop"}
+    },
+    {
+      "code": "M135",
+      "title": {"nb": "C-akse valgt, andre spindel", "en": "C2 axis selected"}
+    },
+    {
+      "code": "M68",
+      "title": {"nb": "Kjoks lukk", "en": "Chuck clamp"}
+    },
+    {
+      "code": "M69",
+      "title": {"nb": "Kjoks åpne", "en": "Chuck unclamp"}
+    },
+    {
+      "code": "M89",
+      "title": {"nb": "Spindelbrems høy", "en": "Spindle clamp, high"}
+    },
+    {
+      "code": "M88",
+      "title": {"nb": "Spindelbrems lav", "en": "Spindle clamp, low"}
+    },
+    {
+      "code": "M90",
+      "title": {"nb": "Spindelbrems av", "en": "Spindle unclamp"}
+    },
+    {
+      "code": "M203",
+      "title": {"nb": "Spindlene likt, med klokken", "en": "Synchronized speed forward"}
+    },
+    {
+      "code": "M205",
+      "title": {"nb": "Synkronisering stopp", "en": "Synchronization stop"}
+    },
+    {
+      "code": "M900–M999",
+      "title": {"nb": "Ventekoder", "en": "Waiting codes"},
+      "help": {
+        "nb": "Den ene revolveren venter til den andre har kommet til samme kode.",
+        "en": "One turret waits until the other has reached the same code."
+      },
+      "insert": "M900"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # ChipHappens
 
-Het NC Editor til og med 2.6.2. Editor og simulator for NC-programmer til Mazak Integrex (SmoothAi), DMG Mori NTX, Fanuc dreiebenk med C/Y og Mazak QuickTurn. Brukeren er maskinist.
+Het NC Editor til og med 2.6.2. Editor og simulator for NC-programmer til dreiebenker, turn-mill og fresemaskiner. Daniel bruker Mazak Integrex (SmoothAi). Hver maskin er en egen fil. Brukeren er maskinist.
 
 ## Arbeidsregler
 - Svar alltid på norsk. Kommentarer i koden er også på norsk. Grensesnittet er på norsk og engelsk: norsk står i koden, engelsk i `cpp/data/en.json`. `README.md` er på engelsk, `cpp/README.md` og utgivelsesteksten på norsk, og wikien på begge språk (bestemt av Daniel 29.12.2026).
@@ -38,6 +38,13 @@ Runner kjører hele testsettet, bygger, fletter, lager utgivelsen `vX.Y.Z`, legg
 - `docs/wiki/` – kilden til wikien på GitHub, én side per funksjon på hvert språk (`Måling.md` og `Measuring.md`, `Home.md` er den engelske forsiden og `Forsiden.md` den norske). Begge språkene endres samtidig. Endres her, ikke på nettsiden, og legges ut av Runner med `docs/wiki/publiser.sh` etter fletting til `main`.
 - `testdata/privat/` – `integrex-test.eia` og `Test.STEP` (eller `Test.stl`). Mangler de, hopper testene over dem.
 
+## Maskinfiler
+Bestemt av Daniel 2.1.2027: hver maskin har sin egen fil, i en mappe programmet leser og lister opp selv, og brukere uten programmering skal kunne lage sine egne.
+- `cpp/data/maskiner/*.json` er standardmaskinene, bygget inn med `tools/embed.py`. Brukerens egne ligger i `maskiner` ved siden av innstillingene, og `machinedir::sync` skriver kopier av standardmaskinene i undermappen `standard`.
+- `machinefile.cpp`: `fields()` er den eneste listen over feltene, brukt både til lesing og skriving. Nytt felt: én linje der, feltet i vinduet (`app_machines.cpp`) og i tabellene i `docs/wiki/Egne-maskiner.md` og `Your-own-machines.md`.
+- `osp.cpp` oversetter Okuma linje for linje til Fanuc før tolking. Linjetallet må være likt, for alt annet peker på linjene.
+- `machines()` kan byttes mens programmet går: lagre aldri en peker til en `MachineDef` utover et kall, og ha `machinesGen()` i nøkler.
+
 ## Kommandoer (kjøres i `cpp/`)
 ```
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && ninja -C build
@@ -57,8 +64,8 @@ Skriptet GUI: `build/chiphappens --test skript.txt`. Kommandoene står i `src/ui
 
 ## Oppskrifter
 Kjør bare testen det gjelder underveis. Runner kjører `alt` til slutt.
-- **Ny maskin:** én oppføring i `table()` i `src/engine/machines.cpp` (feltene er forklart i `machines.h`), en regel i `detect()` i `index.cpp`, et eksempel under `samples` og en gruppe med maskinens `ref` i overskriften under `ref` i `data/data.json`, så `python3 tools/embed.py`. Menyer, tidsmodell, kontroller, oppslag og snutter følger tabellen. `tests/kjor.sh maskiner` sier hva som mangler. Skill aldri maskiner med `ctl == "…"` i koden: legg til en egenskap i `MachineDef`.
-- **Ny M-kode som gjelder en maskin** (spindel, C-akse, ventekode): tabellen i `machines.cpp`.
+- **Ny maskin:** én fil i `data/maskiner` (feltene er forklart i wikien og i `machines.h`), med kilden i `source` og det som er anslått i `note`, så `python3 tools/embed.py`. Skal den kjennes igjen, `detect` i filen eller en regel i `detect()` i `index.cpp`. Menyer, tidsmodell, kontroller, oppslag og snutter følger filen. `tests/kjor.sh maskiner` sier hva som mangler. Før den også inn i tabellen i wikien og `README.md`. Skill aldri maskiner med `ctl == "…"` i koden: legg til en egenskap i `MachineDef`.
+- **Ny M-kode som gjelder en maskin** (spindel, C-akse, ventekode): filen til maskinen i `data/maskiner`.
 - **Ny G-kode:** `gcodes()` i `machine.cpp` (kodene er ganget med 10: G43.4 = 434), kontroll i `analyze.cpp`, forklaring i `data/data.json`. Regler JavaScript-versjonen ikke har, står bak `!opt.legacyTime`. Flytter koden verktøyet, må regelen også inn i `Job::block` i `xform.cpp` og i `Gen` i `tests/verktoy/omforming.cpp`, ellers blir omformingen feil. Prøv i `tests/verktoy/nytt.cpp`.
 - **Ny innstilling:** felt i `Settings` (`src/ui/settings.h`) og én linje i `fields()` i `settings.cpp`. Påvirker den simuleringen, må den også inn i `simOpt()` og nøkkelen i `refresh()`. `tests/kjor.sh innstillinger`.
 - **Nytt felt i tidsmodellen:** `TimeCfg` og `TIME_FIELDS` (`timing.*`). Dialog, lagring og `nccli --set` følger listen.
@@ -72,7 +79,7 @@ Kjør bare testen det gjelder underveis. Runner kjører `alt` til slutt.
 - **Nye skjermbilder:** `python3 tools/skjermbilder.py en` (eller `nb`) `[navn]`. Se på dem før de legges inn.
 
 ## Arkitektur
-- `src/engine/machines.*` – tabellen over maskiner. `mill`, `lathe` og `mazt` finnes bare i testene mot JavaScript.
+- `src/engine/machines.*` – listen over maskiner, `machinefile.*` – filformatet, `osp.*` – Okuma OSP, `src/ui/machinedir.*` – mappen med brukerens egne, `src/ui/app_machines.cpp` – vinduet. `mill`, `lathe` og `mazt` finnes bare i testene mot JavaScript.
 - `src/engine/` – parser, Macro B, simulering til `Step`-liste, analyse, tidsmodell. Uten avhengigheter.
   - `Step.t`: 0 ilgang, 1 mating, 2/3 bue, 4 gjenge. `rpm` er snittet av turtallet over steget i G96, og `rate` er F ganger `rpm`. `cyl` er radien fra G7.1; `compensate()` regner da på den utbrettede mantelen. `ref` = G28/G30/G53. `v` er verktøyaksen, `stepAxis()` når den svinger.
   - `inferAxes()` finner retningen til roterende verktøy på maskiner uten B-akse, ut fra bevegelsene.
@@ -118,6 +125,7 @@ Kjør bare testen det gjelder underveis. Runner kjører `alt` til slutt.
 - Spør aldri disken i tegningen av et vindu. En nettverksmappe som er borte, kan bruke et halvt minutt. Se `diskStat` i `app_ribbon.cpp`.
 - `xvfb-run -a` kan gi to samtidige tester samme skjerm, og da feiler de uten grunn. `kjor.py` gir derfor hver sitt nummer å lete fra.
 - Wine stopper ved start med enkelte miljøvariabler satt. `tests/kjor.py` starter det derfor med tomt miljø (`env -i`).
+- Wine dreper (kode 137) et program som ikke er helt borte et halvt sekund etter at det avsluttet selv. Det stoppet Runner i 2.15.0. Programmet skriver derfor «test: slutt» aller sist, og `kjor.py` godtar 137 bare når linjen står der.
 - I libc++ er leddene i en `fs::path` midlertidige: `for (const fs::path& q : p)`, ikke `auto&`. Det stoppet Runner i byggingen av 2.14.0.
 - Zig slår av grensesjekkene i libc++ på to steder (`_LIBCPP_HARDENING_MODE` og `_LIBCPP_ASSERTION_SEMANTIC_DEFAULT`); begge må settes. `nccli --grensetest` skal krasje, og byggeskriptene kontrollerer det.
 
@@ -127,6 +135,7 @@ Kjør bare testen det gjelder underveis. Runner kjører `alt` til slutt.
 - Åpne deler (nc2sc, NIST smstestbed) er brukt tidligere og ligger ikke her: https://github.com/mkinney/nc2sc og https://github.com/usnistgov/smstestbed
 
 ## Åpent
+- Maskiner: bare Integrex er sammenlignet med en virkelig maskin. Okuma er ikke prøvd mot et virkelig program, og at D, U og H er diameterverdier der, er ikke bekreftet. Nakamura mangler M-koder for roterende verktøy. Rundbord på fresemaskiner er ikke med i simuleringen. Siemens og Heidenhain kan ikke leses.
 - Windows-versjonen er prøvd i Wine, men ikke på ekte Windows.
 - G20 (tommer): banen blir riktig, men emne, verktøy, grenser og tid regnes i mm. Programmet varsler.
 - STL-eksporten er stor (rundt 100 MB for testdelen) fordi plane flater ikke slås sammen.

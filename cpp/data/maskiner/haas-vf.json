@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "haas-vf",
+  "name": "Haas VF",
+  "maker": "Haas",
+  "type": "mill",
+  "note": {
+    "nb": "Fresemaskin med tre akser. Turtall og tider er anslått for VF-2.",
+    "en": "Three-axis mill. Speed and times are estimated for the VF-2."
+  },
+  "control": {"dialect": "fanuc", "gcode_system": "B", "speed_limit": "G92", "axis_order": "XYZABC"},
+  "spindles": {
+    "start": {"3": "tool", "4": "tool"},
+    "stop": {"5": "tool"},
+    "c_axis_off": [],
+    "max_rpm": {"tool": 8100, "main": 0, "sub": 0}
+  },
+  "time": {"rapX": 25400, "rapY": 25400, "rapZ": 25400, "toolChange": 4.2, "spAccMill": 5000},
+  "codes": [
+    {
+      "code": "G154",
+      "title": {"nb": "Flere nullpunkter", "en": "Additional work offsets"},
+      "help": {"nb": "P1–P99, som G54.1 på Fanuc.", "en": "P1–P99, like G54.1 on Fanuc."},
+      "insert": "G154 P1"
+    },
+    {
+      "code": "M97",
+      "title": {"nb": "Lokalt underprogram", "en": "Local subprogram"},
+      "help": {
+        "nb": "Hopper til N-nummeret i P i samme program, og tilbake ved M99.",
+        "en": "Jumps to the N number in P in the same program, and back at M99."
+      },
+      "insert": "M97 P1000"
+    },
+    {
+      "code": "M88",
+      "title": {"nb": "Kjøling gjennom spindelen på", "en": "Through-spindle coolant on"}
+    },
+    {
+      "code": "M89",
+      "title": {"nb": "Kjøling gjennom spindelen av", "en": "Through-spindle coolant off"}
+    },
+    {
+      "code": "G187",
+      "title": {"nb": "Glatthet og nøyaktighet", "en": "Smoothness and accuracy"},
+      "help": {"nb": "P1 grov, P2 middels, P3 slett.", "en": "P1 rough, P2 medium, P3 finish."},
+      "insert": "G187 P2"
+    }
+  ],
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G17 G40 G49 G80 G90 G94", "G91 G28 Z0.", "G90 G54"]
+    },
+    {
+      "name": {"nb": "Verktøyskifte", "en": "Tool change"},
+      "code": ["G91 G28 Z0.", "G90 T1 M6", "G54 G0 X0. Y0.", "S3000 M3", "G43 H1 Z50. M8"]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M9", "M5", "G91 G28 Z0.", "G28 Y0.", "G90", "M30"]
+    }
+  ]
+}

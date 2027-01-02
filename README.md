@@ -6,7 +6,7 @@
 
 **Write, check and simulate NC programs before they go into the machine.**
 
-For Mazak Integrex, DMG Mori NTX, Fanuc lathes and Mazak QuickTurn. One file, no installation, for Windows and Linux. In English and Norwegian.
+For lathes, turn-mills and milling machines from Mazak, DMG Mori, Okuma, Haas, Nakamura-Tome, DN Solutions and others with a Fanuc control. [Make your own machine](https://github.com/Dandyyo/ChipHappens/wiki/Your-own-machines) if yours is missing. One file, no installation, for Windows and Linux. In English and Norwegian.
 
 [User manual](https://github.com/Dandyyo/ChipHappens/wiki) · [Features](#features) · [Machines](#machines) · [Getting started](#getting-started) · [Keyboard shortcuts](#keyboard-shortcuts) · [Accuracy](#accuracy) · [Development](#development) · [Release notes (Norwegian)](cpp/README.md)
 
@@ -84,14 +84,27 @@ Step through [Macro B line by line](https://github.com/Dandyyo/ChipHappens/wiki/
 
 ## Machines
 
-| Machine | Example you can open |
-|---|---|
-| Mazak Integrex (SmoothAi, EIA) | [eksempel-integrex.eia](cpp/tests/eksempler/eksempel-integrex.eia) |
-| DMG Mori NTX | [eksempel-ntx.nc](cpp/tests/eksempler/eksempel-ntx.nc) |
-| Fanuc lathe with C/Y | [eksempel-aksel.nc](cpp/tests/eksempler/eksempel-aksel.nc) |
-| Mazak QuickTurn with C/Y and tailstock | [eksempel-quickturn.nc](cpp/tests/eksempler/eksempel-quickturn.nc) |
+28 machines are included:
 
-You choose the machine at the bottom of the window. The examples in the table have Norwegian comments. The first time the program starts in English, it opens the same examples with English comments.
+| Manufacturer | Lathe and turn-mill | Milling machine |
+|---|---|---|
+| Mazak | Integrex, QuickTurn C/Y | VCN, HCN, Variaxis |
+| DMG Mori | NTX, NLX | CMX V (Fanuc), NVX, NHX |
+| Okuma | LB / Genos L, LU, Multus | Genos M |
+| Haas | ST, DS | VF, UMC |
+| Nakamura-Tome | WT, AS, NTRX / Super NTX | |
+| DN Solutions (Doosan) | Puma, Puma TT | DNM |
+| Brother | | Speedio |
+| Fanuc, all makes | Fanuc lathe C/Y and two axes | Fanuc machining centre |
+
+You choose the machine at the bottom of the window.
+
+**[Make your own](https://github.com/Dandyyo/ChipHappens/wiki/Your-own-machines)** under **View → Machines**: start from the one most like yours, and fill in M-codes, speeds and times. Every machine is one file in a folder the program reads by itself, so it is easy to share. No programming is needed.
+
+> [!NOTE]
+> Only the Integrex has been compared with a real machine. The others are made from manuals, M-code lists and data sheets, and many speeds and times are estimated. Tables that turn or tilt on milling machines are not simulated. Siemens, Heidenhain and Mazatrol programs cannot be read.
+
+Examples you can open: [Integrex](cpp/tests/eksempler/eksempel-integrex.eia), [NTX](cpp/tests/eksempler/eksempel-ntx.nc), [Fanuc lathe](cpp/tests/eksempler/eksempel-aksel.nc), [QuickTurn](cpp/tests/eksempler/eksempel-quickturn.nc), [Okuma](cpp/tests/eksempler/eksempel-okuma.min) and [milling machine](cpp/tests/eksempler/eksempel-fres.nc). The examples have Norwegian comments. The first time the program starts in English, it opens the same examples with English comments.
 
 ## Getting started
 
@@ -193,6 +206,10 @@ The engine can also be used from the command line. This prints the time per tool
 ```bash
 build/nccli --file tests/eksempler/eksempel-integrex.eia --tools
 ```
+
+### Adding a standard machine
+
+One JSON file in [`cpp/data/maskiner`](cpp/data/maskiner), in the same format as your own machines. Then run `python3 tools/embed.py` and `tests/kjor.sh maskiner`, which says what is missing. Write where the numbers come from in `source`, and what is estimated in `note`.
 
 ### Translating
 

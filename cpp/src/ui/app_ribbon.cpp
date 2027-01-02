@@ -322,6 +322,7 @@ void App::ribbon() {
     if (big(IC_BOX, tr("Emne"))) openDlg("stock");
     if (big(IC_ANCHOR, tr("Kjoks og\nbakker"), d->stock && (d->stock->ch[0].on || d->stock->ch[1].on), true, tr("Vis kjoks og bakker rundt emnet, og kontroller at verktøyet går klar. Klikk igjen for å skru av."))) chuckToggle();
     if (big(IC_SCAN, tr("Ende-\ngrenser"), limOpt(d->ctl).has_value())) openDlg("lim");
+    if (big(IC_SERVER, tr("Maskiner"), false, true, tr("Se maskinene programmet kjenner, og lag dine egne"))) openDlg("mach");
     gEnd();
     gBegin(tr("Kontroll"));
     if (big(IC_OCTAGON_PAUSE, tr("Stopp-\nbetingelser"), false, true, tr("Når avspillingen skal stoppe"))) ImGui::OpenPopup("stopc");
@@ -344,7 +345,8 @@ void App::ribbon() {
       if (ImGui::Checkbox(tr("Spindel feil vei for verktøyet"), &O.ckDir)) { ch = true; cutKey.clear(); }
       if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tr("Roterende verktøy regnes som høyreskjærende (M3), med mindre kommentaren sier LH eller venstre.\nFor dreiestål kan du velge retning i vinduet for verktøy."));
       {
-        auto& a = O.smax[d->ctl];
+        std::array<double, 3> none{};
+        auto& a = knownMachine(d->ctl) ? O.smax[d->ctl] : none;
         const char* N[3] = {tr("Fres"), tr("Hovedspindel"), tr("Andre spindel")};
         ImGui::TextDisabled(tr("Høyeste turtall på %s (0 = ikke kontroller)"), ctlName(d->ctl).c_str());
         for (int k = 0; k < 3; k++) {
@@ -464,6 +466,7 @@ void App::ribbon() {
     gEnd();
     gBegin(tr("Program"));
     if (big(IC_SETTINGS, tr("Innstil-\nlinger"))) openDlg("settings");
+    if (big(IC_SERVER, tr("Maskiner"), false, true, tr("Se maskinene programmet kjenner, og lag dine egne"))) openDlg("mach");
     if (big(IC_KEYBOARD, tr("Hurtig-\ntaster"))) openDlg("keys");
     if (big(IC_INFO, tr("Om"))) openDlg("about");
     gEnd();

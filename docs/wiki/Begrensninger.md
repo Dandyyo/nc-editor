@@ -8,6 +8,10 @@ Simuleringen erstatter ikke innkjøring på maskinen. Dette bør du vite:
 - **Fresehodet og revolveren** er ikke med i kollisjonskontrollen.
 - **Kjoks og bakker** har typiske katalogmål til du retter dem.
 - **Gjengefresing** vises uten gjengeform.
+- **Maskinene** utenom Integrex er laget ut fra håndbøker og datablad, og er ikke prøvd mot virkelige maskiner. Se [Egne maskiner](Egne-maskiner.md).
+- **Siemens, Heidenhain og Mazatrol** (dialogprogrammer) kan ikke leses.
+- **Fresemaskiner:** bord som dreier eller vipper (A, B og C), er ikke med i simuleringen. Programmet varsler.
+- **Okuma OSP** oversettes før simuleringen. Koder som ikke er med, gir et varsel. Flytt, speil, omnummerering og lignende er slått av.
 - **Tiden** er kalibrert bare for Integrex.
 - **Linje med bare vinkel** (`A` eller `,A` uten X og Z, der neste linje gir krysningspunktet) regnes ikke ut. Programmet varsler.
 - **Mazak:** dreiing av nullpunktet med G92.5 og speiling av B-aksen (M93) er ikke med i simuleringen. Programmet varsler.

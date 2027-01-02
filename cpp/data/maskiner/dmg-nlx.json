@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "id": "dmg-nlx",
+  "name": "DMG Mori NLX",
+  "maker": "DMG Mori",
+  "type": "lathe",
+  "note": {
+    "nb": "M-kodene er fra håndboken til forgjengeren NL. Tidene er anslått for NLX 2500.",
+    "en": "The M codes are from the manual for its predecessor, the NL. The times are estimated for the NLX 2500."
+  },
+  "source": "Mori Seiki NL Series Programming Manual, PX-NL_4-E0JPEN: https://www.remontservo.ru/*/pages/publications/article-610/img-article/MoriSeiki-NLSeries-Programming-Manual.pdf",
+  "control": {"dialect": "fanuc", "gcode_system": "A", "speed_limit": "G50", "axis_order": "XYZABC"},
+  "axes": {"tailstock": true},
+  "spindles": {
+    "start": {"3": "main", "4": "main", "13": "tool", "14": "tool", "203": "sub", "204": "sub"},
+    "stop": {
+      "5": ["tool", "main"],
+      "205": "sub"
+    },
+    "select_main": 303,
+    "select_sub": 304,
+    "c_axis_off": [3, 4, 46, 246, 203, 204],
+    "max_rpm": {"tool": 10000, "main": 4000, "sub": 6000}
+  },
+  "time": {
+    "rapX": 30000,
+    "rapY": 10000,
+    "rapZ": 30000,
+    "rapC": 144000,
+    "turret": 0.3,
+    "toolChange": 0.3,
+    "spAccTurn": 1200,
+    "spAccMill": 8000
+  },
+  "chuck_inch": {"main": 10, "sub": 6},
+  "codes": [
+    {
+      "code": "M13",
+      "title": {"nb": "Roterende verktøy med klokken", "en": "Rotary tool spindle start (normal)"},
+      "insert": "M13 S2000"
+    },
+    {
+      "code": "M14",
+      "title": {"nb": "Roterende verktøy mot klokken", "en": "Rotary tool spindle start (reverse)"},
+      "insert": "M14 S2000"
+    },
+    {
+      "code": "M45",
+      "title": {"nb": "C-akse på", "en": "C-axis joint"}
+    },
+    {
+      "code": "M46",
+      "title": {"nb": "C-akse av", "en": "C-axis release"}
+    },
+    {
+      "code": "M245",
+      "title": {"nb": "C-akse på, andre spindel", "en": "C-axis joint, spindle 2"}
+    },
+    {
+      "code": "M246",
+      "title": {"nb": "C-akse av, andre spindel", "en": "C-axis release, spindle 2"}
+    },
+    {
+      "code": "M68",
+      "title": {"nb": "Spindelbrems på", "en": "Spindle brake clamp"}
+    },
+    {
+      "code": "M69",
+      "title": {"nb": "Spindelbrems av", "en": "Spindle brake unclamp"}
+    },
+    {
+      "code": "M25",
+      "title": {"nb": "Bakdokke tilbake", "en": "Tailstock out"}
+    },
+    {
+      "code": "M26",
+      "title": {"nb": "Bakdokke frem", "en": "Tailstock in"}
+    },
+    {
+      "code": "M34",
+      "title": {"nb": "Spindlene likt, med vinkel", "en": "Phase synchronized operation on"}
+    },
+    {
+      "code": "M35",
+      "title": {"nb": "Spindlene likt, turtall", "en": "Speed synchronized operation on"}
+    },
+    {
+      "code": "M36",
+      "title": {"nb": "Synkronisering av", "en": "Synchronization off"}
+    },
+    {
+      "code": "M203",
+      "title": {"nb": "Andre spindel med klokken", "en": "Spindle 2 start (normal)"}
+    },
+    {
+      "code": "M204",
+      "title": {"nb": "Andre spindel mot klokken", "en": "Spindle 2 start (reverse)"}
+    },
+    {
+      "code": "M205",
+      "title": {"nb": "Andre spindel stopp", "en": "Spindle 2 stop"}
+    }
+  ],
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G40 G80 G97 G99", "G28 U0.", "G28 W0."]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M5", "M9", "G28 U0.", "G28 W0.", "M30"]
+    }
+  ]
+}

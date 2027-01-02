@@ -278,7 +278,10 @@ inline Built updateCycle(const json& c, std::vector<std::string> lines, const Va
 // Borsyklusene for fres og hullmønstrene er Mazaks. I G-kodesystem A er G73, G74 og G76 dreiesykluser, G83–G89 har C i
 // stedet for Y, G98/G99 er mating, og G35 og G36 er noe helt annet. Der skal veiviseren ikke røre dem.
 inline bool fits(const json& c, const std::string& ctl) {
-  return !nc::machineDef(ctl).sysA || (c["grp"] != N_("Borsykluser (fres)") && c["grp"] != N_("Hullmønster"));
+  const nc::MachineDef& m = nc::machineDef(ctl);
+  if (m.osp) return false;  // syklusene er skrevet for Fanuc og Mazak
+  if (m.mill) return c["grp"] == N_("Borsykluser (fres)") || (m.mazatrol && c["grp"] == N_("Hullmønster"));
+  return !m.sysA || (c["grp"] != N_("Borsykluser (fres)") && c["grp"] != N_("Hullmønster"));
 }
 struct Hit { const json* c; int s, n; };
 inline std::optional<Hit> cycleAt(const json& C, const std::vector<std::string>& lines, int i, const std::string& ctl) {

@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "id": "maz",
+  "name": "Mazak Integrex",
+  "maker": "Mazak",
+  "type": "turn-mill",
+  "note": {
+    "nb": "Tidsmodellen er stilt inn etter et virkelig program (1 t 18 min).",
+    "en": "The time model is tuned to a real program (1 h 18 min)."
+  },
+  "control": {
+    "dialect": "mazak",
+    "gcode_system": "B",
+    "speed_limit": "G92",
+    "wait_m": [950, 997],
+    "axis_order": "XYZABC",
+    "g75_drilling": true,
+    "two_turrets_g109": true,
+    "matrix": true
+  },
+  "axes": {"u_is_c2": true, "tcp_option": true},
+  "spindles": {
+    "start": {"3": "tool", "4": "tool", "203": "main", "204": "main", "303": "sub", "304": "sub"},
+    "stop": {"5": "tool", "205": "main", "305": "sub"},
+    "tool_codes_known": true,
+    "select_main": 901,
+    "select_sub": 902,
+    "c_axis_off": [202, 302, 203, 204, 303, 304],
+    "max_rpm": {"tool": 12000, "main": 3300, "sub": 4000}
+  },
+  "time": {
+    "rapX": 50000,
+    "rapY": 40000,
+    "rapZ": 40000,
+    "rapB": 10800,
+    "rapC": 36000,
+    "accRap": 4.9,
+    "accFeed": 2,
+    "jdev": 0.02,
+    "minBlock": 1,
+    "rotFeed": 18000,
+    "toolChange": 8,
+    "turret": 1,
+    "spAccMill": 8000,
+    "spAccTurn": 1200,
+    "modeChange": 1.5,
+    "mCode": 0.25,
+    "bIndex": 0.8,
+    "extCall": 15,
+    "factor": 100
+  },
+  "limits": {
+    "label": {"nb": "Fyll inn for Integrex i-450H S", "en": "Fill in for Integrex i-450H S"},
+    "tip": {
+      "nb": "B −30 til 210 og Y ±150, fra Mazaks datablad.\nX og Z avhenger av nullpunktet og verktøylengden, og må settes selv.",
+      "en": "B −30 to 210 and Y ±150, from Mazak's data sheet.\nX and Z depend on the work offset and the tool length, and you must set them yourself."
+    },
+    "b_min": "-30",
+    "b_max": "210",
+    "y_min": "-150",
+    "y_max": "150"
+  },
+  "chuck_inch": {"main": 12, "sub": 10},
+  "lookup": "Integrex",
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21G90G40G80G49", "G69G18", "G0G53X0.Y0.", "G53Z0."]
+    },
+    {
+      "name": {"nb": "Dreieverktøy", "en": "Turning tool"},
+      "code": [
+        "( OPERASJON: DREIING )",
+        "G90G40G80",
+        "T001.01M6",
+        "G0B0.",
+        "G54",
+        "M202",
+        "G97S500M203",
+        "G18",
+        "G0X100.Z5."
+      ]
+    },
+    {
+      "name": {"nb": "Freseverktøy", "en": "Milling tool"},
+      "code": ["( OPERASJON: FRESING )", "G90G40G80", "T001.01M6", "G54", "M200", "G97S3000M3", "G17", "G0X0.Y0.Z50."]
+    },
+    {
+      "name": {"nb": "Parker og avslutt", "en": "Park and finish"},
+      "code": ["M5", "M205", "G0G53X0.Y0.", "G53Z0.", "M30"]
+    }
+  ]
+}

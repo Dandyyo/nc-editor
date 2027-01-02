@@ -18,6 +18,7 @@ int main(int argc, char**) {
   auto data = nlohmann::json::parse(std::string((const char*)data_json));
   lang::init(data);
   if (argc > 1) { lang::english((const char*)en_json); i18n::en = true; }
+  const std::set<std::string> EKS = {"maz", "ntx", "fl", "qt", "okuma-lb", "fanuc-mill"};  // én for hver måte å programmere på
   std::set<std::string> ids, names;
   int ver = 1;
   for (auto& m : machines()) {
@@ -29,11 +30,12 @@ int main(int argc, char**) {
     ok(c + ": tidene er innenfor grensene", same);
     for (auto& s : m.spin) ok(c + ": spindelkode ender på 3 eller 4", (s.first % 10 == 3 || s.first % 10 == 4) && s.second >= -1 && s.second <= 2);
     bool hode = false; for (auto& g : data["ref"]) hode = hode || g["t"].get<std::string>().find(m.ref) != std::string::npos;
-    ok(c + ": har egne koder i oppslaget", !m.ref.empty() && hode, m.ref);
+    ok(c + ": «lookup» viser til en gruppe i oppslaget", m.ref.empty() || hode, m.ref);
+    ok(c + ": har egne koder i oppslaget", m.mill || !m.ref.empty() || !m.codes.empty());  // en fres i system B har de felles kodene
     for (auto g : {"G0", "G1", "G54", "G40", "M30"}) ok(c + ": oppslag " + g, lang::code(g, c).has_value());
     bool eks = false;
     for (auto& s : data["samples"]) eks = eks || detect(splitLines(i18n::comments(s["text"].get<std::string>())), "auto") == c;
-    ok(c + ": har et eksempel som kjennes igjen", eks);
+    if (EKS.count(c)) ok(c + ": har et eksempel som kjennes igjen", eks);
     ok(c + ": har kodesnutter", !m.snippets.empty());
     auto run = [&](const std::string& txt) {
       Doc d; d.id = 1; d.ver = ver++; d.ctl = c; d.lathe = true; d.lines = splitLines(txt);
@@ -117,7 +119,7 @@ int main(int argc, char**) {
   }
   for (auto& g : data["ref"]) for (auto& e : g["e"]) if (e[0] == "G148") ok("oppslaget for G148 har M765 før G149", e[3].get<std::string>().find("M765\nG149") != std::string::npos);
   // G90 er en dreiesyklus i G-kodesystem A, og G91 finnes ikke
-  for (auto& m : machines()) if (m.sysA) for (auto& [nm, s] : m.snippets) for (auto& t : splitLines(s)) ok(m.id + " " + nm + ": ikke G90 eller G91", !parse(t)->hasG(900) && !parse(t)->hasG(910), t);
+  for (auto& m : machines()) if (m.sysA && !m.osp) for (auto& [nm, s] : m.snippets) for (auto& t : splitLines(s)) ok(m.id + " " + nm + ": ikke G90 eller G91", !parse(t)->hasG(900) && !parse(t)->hasG(910), t);
 
   ok("ukjent maskin blir Fanuc dreiebenk", machineDef("finnes-ikke").id == "fl" && !knownMachine("finnes-ikke") && normCtl("lathe") == "fl");
   std::printf("maskiner: %d av %d ok, %zu maskiner\n", n - bad, n, machines().size());

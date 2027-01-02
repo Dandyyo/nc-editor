@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "okuma-multus",
+  "name": "Okuma Multus",
+  "maker": "Okuma",
+  "type": "turn-mill",
+  "based_on": "okuma-lb",
+  "note": {
+    "nb": "Programmet oversetter OSP til det simuleringen kjenner: LAP (G81–G87), G71, G73, G74, G181–G184, CALL og variabler. Koder som ikke er med, gir en advarsel. Ikke prøvd mot en ekte maskin. Verktøy med TL= og TG= leses ikke ennå, så bruk T med seks siffer. B 0 er satt til langs X og må kontrolleres. Turtall, ilgang og B-området er fra databladet til Multus B300II.",
+    "en": "The program translates OSP to what the simulation knows: LAP (G81–G87), G71, G73, G74, G181–G184, CALL and variables. Codes that are not included give a warning. Not tested against a real machine. Tools with TL= and TG= are not read yet, so use T with six digits. B 0 is set to along X and must be checked. Speeds, rapids and the B range are from the Multus B300II data sheet."
+  },
+  "source": "Okuma M-code list: https://www.hartwiginc.com/wp-content/uploads/2020/07/M-Code-List_Okuma.pdf , G71: http://okumacnc.blogspot.com/2013/01/compound-fixed-thread-cutting-cycle.html , https://www.okuma.com/files/documents/MULTUS-BII-Series.pdf",
+  "axes": {"b_zero_angle": 90, "tailstock": false},
+  "spindles": {
+    "max_rpm": {"tool": 12000, "main": 5000, "sub": 5000}
+  },
+  "time": {"rapX": 40000, "rapY": 26000, "rapZ": 40000, "rapB": 10800, "toolChange": 6},
+  "limits": {
+    "label": {"nb": "Fyll inn for Multus B300II", "en": "Fill in for Multus B300II"},
+    "tip": {
+      "nb": "B −30 til 195 og Y ±80, fra Okumas datablad.",
+      "en": "B −30 to 195 and Y ±80, from Okuma's data sheet."
+    },
+    "b_min": "-30",
+    "b_max": "195",
+    "y_min": "-80",
+    "y_max": "80"
+  },
+  "chuck_inch": {"main": 10, "sub": 8}
+}

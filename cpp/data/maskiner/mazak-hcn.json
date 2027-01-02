@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "mazak-hcn",
+  "name": {"nb": "Mazak HCN (horisontal fres)", "en": "Mazak HCN (horizontal mill)"},
+  "maker": "Mazak",
+  "type": "mill",
+  "note": {
+    "nb": "B-bordet er ikke med i simuleringen. Turtall og tider er anslått for HCN-5000.",
+    "en": "The B table is not simulated. Speed and times are estimated for the HCN-5000."
+  },
+  "control": {"dialect": "mazak", "gcode_system": "B", "speed_limit": "G92", "axis_order": "XYZABC", "g75_drilling": true},
+  "spindles": {
+    "start": {"3": "tool", "4": "tool"},
+    "stop": {"5": "tool"},
+    "c_axis_off": [],
+    "max_rpm": {"tool": 14000, "main": 0, "sub": 0}
+  },
+  "time": {"rapX": 60000, "rapY": 60000, "rapZ": 60000, "toolChange": 3, "spAccMill": 7000},
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G17 G40 G49 G80 G90 G94", "G91 G28 Z0.", "G90 G54"]
+    },
+    {
+      "name": {"nb": "Verktøyskifte", "en": "Tool change"},
+      "code": ["G91 G28 Z0.", "G90 T1 M6", "G54 G0 X0. Y0.", "S3000 M3", "G43 H1 Z50. M8"]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M9", "M5", "G91 G28 Z0.", "G28 Y0.", "G90", "M30"]
+    }
+  ]
+}

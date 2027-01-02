@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "fanuc-lathe-2x",
+  "name": {"nb": "Fanuc dreiebenk, to akser", "en": "Fanuc lathe, two axes"},
+  "maker": "Fanuc",
+  "type": "lathe",
+  "note": {
+    "nb": "For enkle dreiebenker uten roterende verktøy. Tidene er anslått.",
+    "en": "For simple lathes without live tooling. The times are estimated."
+  },
+  "control": {"dialect": "fanuc", "gcode_system": "A", "speed_limit": "G50", "axis_order": "XZCY"},
+  "spindles": {
+    "start": {"3": "main", "4": "main"},
+    "stop": {"5": "main"},
+    "c_axis_off": [3, 4]
+  },
+  "time": {"rapX": 20000, "rapZ": 24000, "turret": 1, "toolChange": 1, "spAccTurn": 1000},
+  "chuck_inch": {"main": 8, "sub": 6},
+  "lookup": "Fanuc dreiebenk",
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G40 G80 G97 G99", "G28 U0.", "G28 W0."]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M5", "M9", "G28 U0.", "G28 W0.", "M30"]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
-// Maskinene programmet kjenner. ALT som skiller én maskin fra en annen, står i tabellen i machines.cpp.
-// Ny maskin: én oppføring der, eventuelt en regel i detect() i index.cpp, og en gruppe i data/data.json for oppslaget.
-// Menyer, innstillinger, tidsmodell, kontroller, oppslag, kodesnutter og testene «maskiner» og «fuzz» følger tabellen.
+// Maskinene programmet kjenner. ALT som skiller én maskin fra en annen, står i maskinens egen fil (JSON).
+// Standardmaskinene ligger i data/maskiner og bygges inn med tools/embed.py. Brukerens egne leses fra mappen «maskiner»
+// ved siden av innstillingene (src/ui/machinedir.*). Formatet tolkes i machinefile.cpp og er forklart i wikien.
+// Menyer, innstillinger, tidsmodell, kontroller, oppslag, kodesnutter og testene «maskiner» og «fuzz» følger filene.
 #pragma once
 #include <string>
 #include <utility>
@@ -15,8 +16,20 @@ struct MachineDef {
   std::string name;      // vises til brukeren
   std::string ref;       // overskrifter i oppslaget med denne teksten gjelder bare denne maskinen
   std::string note;      // hva som er anslått eller ukjent
+  std::string maker;     // overskrift i menyene
+  std::string based;     // id-en til maskinen denne bygger på (tom: ingen)
+  std::string source;    // hvor opplysningene kommer fra
+  std::string file;      // filnavnet, uten mappe
+  bool own = false;      // brukerens egen fil
+  std::vector<std::string> detect;  // maskinen velges når alle ordene i én av linjene finnes i programmet
+  struct Code { std::string code, title, help, insert; };
+  std::vector<Code> codes;  // egne G- og M-koder i oppslaget
 
   // ---- Styring ----
+  bool speedP = false;   // turtallet til roterende verktøy og andre spindel står i P på M-koden (Haas: M133 P2000)
+  bool g14sub = false;   // G14 og G15 bytter mellom andre spindel og hovedspindel (Haas)
+  bool mill = false;     // fresemaskin: X er ikke diameter, G17 og mating per minutt fra start, og emnet er en blokk
+  bool osp = false;      // Okuma OSP: linjene oversettes i osp.cpp før de tolkes
   bool sysA = true;      // G-kodesystem A: U/V/W er inkrementelle, G90/G92/G94 er sykluser, G98/G99 er mating
   bool mazatrol = false; // Mazak EIA: IF/ELSE/ENDIF, DO1–DO127, L som antall i borsyklus, tall uten punkt i mm i sykluser
   bool g92S = false;     // turtallsgrensen settes med G92 S (ellers G50 S når sysA)
@@ -55,11 +68,20 @@ struct MachineDef {
   int spinOf(int m, bool cm) const { for (auto& s : spin) if (s.first == m) return s.second < 0 ? (cm ? 0 : 1) : s.second; return -1; }
   bool stops(int m, int k) const { for (auto& s : stop) if (s.first == m && s.second == k) return true; return false; }
   bool ownSpin() const { for (auto& s : spin) if (s.second == 0) return true; return false; }  // fresespindelen har egne M-koder
+  bool hasSub() const { for (auto& s : spin) if (s.second == 2) return true; return false; }
   bool isWait(double m) const { return m >= waitLo && m <= waitHi; }
   bool offC(int m) const { for (int x : cOff) if (x == m) return true; return false; }
 };
 
+// Listen byttes når brukeren endrer en fil. Eldre lister beholdes, så en simulering som pågår, kan trygt peke på sin maskin
 const std::vector<MachineDef>& machines();
+int machinesGen();  // øker når listen byttes. Skal være med i nøkler for det som regnes ut fra maskinen
+struct MachineText { std::string file, text; };
+struct MachineError { std::string file, msg; };
+// Leser standardmaskinene og brukerens filer på nytt. En fil med feil tas ikke med, og grunnen står i svaret
+std::vector<MachineError> loadMachines(const std::vector<MachineText>& own);
+const std::vector<MachineText>& standardMachines();  // filene som er bygget inn
+const MachineDef* standardDef(const std::string& id);  // slik den følger med, også når brukeren har en egen med samme id
 bool knownMachine(const std::string& id);
 // Ukjent navn gir Fanuc dreiebenk. «mill» er en enkel fres som bare testene mot JavaScript bruker
 const MachineDef& machineDef(const std::string& id);

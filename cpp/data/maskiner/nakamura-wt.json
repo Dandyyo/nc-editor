@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "nakamura-wt",
+  "name": "Nakamura-Tome WT",
+  "maker": "Nakamura-Tome",
+  "type": "lathe",
+  "note": {
+    "nb": "Ventekodene M100–M119 er bekreftet på TW-20. M-kodene for roterende verktøy er ikke kjent og må legges inn. Turtall og ilgang er fra databladet til WT-150, resten av tidene er anslått.",
+    "en": "The waiting codes M100–M119 are confirmed on the TW-20. The M codes for live tools are not known and must be filled in. Speeds and rapids are from the WT-150 data sheet, the other times are estimated."
+  },
+  "source": "https://www.practicalmachinist.com/vb/cnc-machining/c-axis-milling-nakamura-219037/ , https://www.eszterga.hu/sites/default/files/WT-150V_E0001.pdf",
+  "control": {
+    "dialect": "fanuc",
+    "gcode_system": "A",
+    "speed_limit": "G50",
+    "axis_order": "XZCY",
+    "wait_m": [100, 119]
+  },
+  "spindles": {
+    "start": {"3": "auto", "4": "auto"},
+    "stop": {
+      "5": ["tool", "main"]
+    },
+    "tool_codes_known": false,
+    "c_axis_off": [3, 4],
+    "max_rpm": {"tool": 6000, "main": 5000, "sub": 5000}
+  },
+  "time": {
+    "rapX": 20000,
+    "rapY": 6000,
+    "rapZ": 40000,
+    "rapC": 216000,
+    "turret": 0.3,
+    "toolChange": 0.3,
+    "spAccTurn": 1500,
+    "spAccMill": 6000
+  },
+  "chuck_inch": {"main": 6, "sub": 6},
+  "lookup": "Fanuc dreiebenk",
+  "codes": [
+    {
+      "code": "M100–M119",
+      "title": {"nb": "Ventekoder", "en": "Waiting codes"},
+      "help": {
+        "nb": "Den ene revolveren venter til den andre har kommet til samme kode.",
+        "en": "One turret waits until the other has reached the same code."
+      },
+      "insert": "M100"
+    }
+  ],
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G40 G80 G97 G99", "G28 U0.", "G28 W0."]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M5", "M9", "G28 U0.", "G28 W0.", "M30"]
+    }
+  ]
+}

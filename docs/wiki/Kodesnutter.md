@@ -9,7 +9,7 @@ En kodesnutt er kode du bruker ofte, for eksempel en sikker start eller programs
 1. Sett markøren der koden skal stå.
 2. Trykk <kbd>Ctrl</kbd>+<kbd>J</kbd>, og velg snutten. Hold pekeren over navnet for å se koden først.
 
-Du ser bare snuttene for maskinen programmet er satt til, og de som gjelder alle maskiner.
+Du ser bare snuttene for maskinen programmet er satt til, og de som gjelder alle maskiner. Snutter kan også ligge i [maskinfilen](Egne-maskiner.md).
 
 ## Lage egne
 

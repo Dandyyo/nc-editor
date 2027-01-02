@@ -29,7 +29,7 @@ Første gang følger programmet språket på maskinen din: norsk når systemet e
 Første gang åpner programmet noen eksempler, så du kan prøve med en gang.
 
 1. Dra et NC-program inn i vinduet, eller trykk <kbd>Ctrl</kbd>+<kbd>O</kbd>.
-2. Se nederst i vinduet at riktig maskin er valgt. Programmet gjetter ut fra koden. Velg selv hvis det er feil.
+2. Se nederst i vinduet at riktig maskin er valgt. Programmet gjetter ut fra koden. Velg selv hvis det er feil. Står ikke maskinen din der, kan du [lage den](Egne-maskiner.md).
 3. Åpne **Plott → Emne** og legg inn råemnet. **Foreslå fra programmet** gir et utgangspunkt. Rett målene til det virkelige emnet, og trykk **Lagre**.
 4. Kontroller at **Plott → Solid emne** er på.
 5. Åpne **Plott → Verktøy …** og se at verktøyene er lest riktig. Rader merket «gjettet» eller «ukjent» bør du rette.

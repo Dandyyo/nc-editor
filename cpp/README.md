@@ -1,7 +1,32 @@
 # ChipHappens (C++)
 
-NC-editor for Mazak Integrex (SmoothAi), DMG Mori NTX, Fanuc dreiebenk med C/Y og Mazak QuickTurn med C/Y og bakdokke.
+NC-editor og simulator for dreiebenker, turn-mill og fresemaskiner. 28 maskiner følger med, og du kan lage din egen.
 Skrevet i C++17 med Dear ImGui, GLFW og OpenGL 3.3. Samme kode for Windows og Linux.
+
+## Nytt i 2.15.0
+
+ChipHappens 2.15.0 gjør hver maskin til en egen fil, med 24 nye standardmaskiner og et vindu der du lager din egen.
+
+### Maskiner
+
+- **Egen fil for hver maskin:** filene ligger i mappen `maskiner` ved siden av innstillingene. Programmet leser mappen og viser maskinene i listen av seg selv.
+- **Lag din egen:** åpne **Vis → Maskiner**, velg den som ligner mest, og trykk **Lag egen ut fra denne**. Du fyller ut type, styring, M-koder for spindlene, turtall, tider, egne koder og kodesnutter. Du trenger ikke å kunne programmere.
+- **Del med andre:** en maskin er én fil. Send den, og trykk **Hent inn …** hos den andre. Er det en feil i filen, sier programmet hvilket felt det gjelder, og de andre maskinene virker som før.
+- **Nye standardmaskiner:** Mazak VCN, HCN og Variaxis, DMG Mori NLX, CMX V, NVX og NHX, Okuma LB, LU, Multus og Genos M, Haas ST, DS, VF og UMC, Nakamura-Tome WT, AS og NTRX, DN Solutions (Doosan) Puma, Puma TT og DNM, Brother Speedio, og Fanuc dreiebenk med to akser og Fanuc fresemaskin.
+- **Integrex, NTX, Fanuc dreiebenk og QuickTurn** er som før, og innstillingene dine for dem beholdes.
+
+Alt er forklart i [wikien](https://github.com/Dandyyo/ChipHappens/wiki/Egne-maskiner).
+
+### Simuleringen
+
+- **Fresemaskiner:** bane, solid emne, kontroll og tid. Emnet er en blokk, og forslaget til emne regnes ut fra programmet.
+- **Okuma OSP:** LAP (G81–G87), gjenging, sporstikking, boring, CALL og variabler leses. Koder som ikke er med, gir et varsel.
+- **Haas:** turtallet til det roterende verktøyet i P (`M133 P2000`), G14/G15 og G154.
+- **To nye eksempler,** ett for Okuma og ett for fresemaskin.
+
+### Det du vil merke
+
+- **Vanlige freseprogrammer** åpnes nå som Fanuc fresemaskin. Før ble de regnet som Integrex. Velg maskinen nederst i vinduet hvis det er feil.
 
 ## Nytt i 2.14.0
 
@@ -81,6 +106,11 @@ Linux-versjonen er startet og prøvd. Windows-versjonen er prøvd i Wine på Lin
 
 ## Vær oppmerksom på
 
+- Bare Integrex er sammenlignet med en virkelig maskin. De nye maskinene er laget ut fra håndbøker, M-kodelister og datablad, og mange turtall og tider er anslått. Merknaden på hver maskin sier hva som er usikkert. Kontroller M-kodene mot din egen maskin.
+- Okuma er ikke prøvd mot en virkelig maskin eller et virkelig program.
+- På fresemaskiner står delen stille. Bord som dreier eller vipper, er ikke med i simuleringen, og programmet varsler.
+- M-kodene for roterende verktøy på Nakamura er ikke kjent og må legges inn.
+- Programmer for Siemens, Heidenhain og Mazatrol (dialog) kan ikke leses.
 - Mål på kjoks og bakker, også segmentbakkene, er typiske katalogmål. Kontroller dem mot din egen maskin.
 - Skjærvinkelen som finnes fra banen, er et anslag. Kontroller den mot verktøyet i maskinen.
 - Krysningspunkt brukes bare når du velger det. Kontroller at verktøyet er målt likt i maskinen.

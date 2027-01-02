@@ -1,0 +1,11 @@
+// En maskin noen har laget for hånd
+{
+  "id": "hall3-lynx",
+  "based_on": "fl",
+  "name": "Lynx i hall 3",
+  "maker": "Doosan",
+  "detect": ["HALL3"],
+  "time": {"rapX": 24000}, /* fra databladet */
+  "codes": [{"code": "M88", "title": "Åpne luken"}],
+  "snippets": [{"name": "Luke", "code": ["M88", "G4 U1."]}]
+}

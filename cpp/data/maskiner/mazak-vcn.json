@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "mazak-vcn",
+  "name": {"nb": "Mazak VCN (fres)", "en": "Mazak VCN (mill)"},
+  "maker": "Mazak",
+  "type": "mill",
+  "note": {
+    "nb": "Mazak EIA på fresemaskin. Turtall og tider er anslått for VCN-530C.",
+    "en": "Mazak EIA on a mill. Speed and times are estimated for the VCN-530C."
+  },
+  "control": {"dialect": "mazak", "gcode_system": "B", "speed_limit": "G92", "axis_order": "XYZABC", "g75_drilling": true},
+  "spindles": {
+    "start": {"3": "tool", "4": "tool"},
+    "stop": {"5": "tool"},
+    "c_axis_off": [],
+    "max_rpm": {"tool": 12000, "main": 0, "sub": 0}
+  },
+  "time": {"rapX": 42000, "rapY": 42000, "rapZ": 42000, "toolChange": 4, "spAccMill": 7000},
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G17 G40 G49 G80 G90 G94", "G91 G28 Z0.", "G90 G54"]
+    },
+    {
+      "name": {"nb": "Verktøyskifte", "en": "Tool change"},
+      "code": ["G91 G28 Z0.", "G90 T1 M6", "G54 G0 X0. Y0.", "S3000 M3", "G43 H1 Z50. M8"]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M9", "M5", "G91 G28 Z0.", "G28 Y0.", "G90", "M30"]
+    }
+  ]
+}

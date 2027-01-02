@@ -46,7 +46,7 @@ struct Gen {
   double p[3] = {0, 0, 0};    // posisjonen som den er skrevet
   int label = 10, from = 0;
 
-  Gen(unsigned seed, const std::string& c, bool move) : g(seed * 7919), ctl(c), la(machineDef(c).sysA), geo(move) { mill = !la && R(2); }
+  Gen(unsigned seed, const std::string& c, bool move) : g(seed * 7919), ctl(c), la(machineDef(c).sysA), geo(move) { mill = machineDef(c).mill || (!la && R(2)); }
   int R(int k) { return (int)(g() % (unsigned)k); }
   double U(double a, double b) { return std::round((a + (b - a) * (g() / 4294967296.0)) * 1000) / 1000; }
   static double r3(double v) { return std::round(v * 1000) / 1000; }
@@ -309,7 +309,7 @@ static std::string compare(const Lines& A, const Lines& B, const std::string& ct
   return "";
 }
 static void paths(unsigned first, unsigned count) {
-  static const char* CTL[] = {"maz", "ntx", "fl", "qt"};
+  static const char* CTL[] = {"maz", "ntx", "fl", "qt", "haas-vf"};
   static const char* NAME[] = {"flytt", "speil", "roter", "skaler", "", "", "til I/J/K", "til R", "til G91", "til G90"};
   int done[10] = {0}, shown = 0;
   for (unsigned s = first; s < first + count; s++) {
@@ -350,7 +350,7 @@ static void paths(unsigned first, unsigned count) {
 
 // Omnummerering, mellomrom og store bokstaver skal ikke endre banen i det hele tatt
 static void texts(unsigned first, unsigned count) {
-  static const char* CTL[] = {"maz", "ntx", "fl", "qt"};
+  static const char* CTL[] = {"maz", "ntx", "fl", "qt", "haas-vf"};
   int shown = 0;
   for (unsigned s = first; s < first + count; s++) {
     Gen G(s, CTL[s / 2 % 4], s % 2);

@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "id": "haas-ds",
+  "name": {"nb": "Haas DS (to spindler)", "en": "Haas DS (dual spindle)"},
+  "maker": "Haas",
+  "type": "lathe",
+  "based_on": "haas-st",
+  "note": {
+    "nb": "Som Haas ST, med andre spindel på M143–M145. G14 og G15 bytter spindel. Tidene er anslått for DS-30Y.",
+    "en": "Like the Haas ST, with the second spindle on M143–M145. G14 and G15 swap spindles. The times are estimated for the DS-30Y."
+  },
+  "axes": {"tailstock": false},
+  "spindles": {
+    "start": {"3": "main", "4": "main", "133": "tool", "134": "tool", "143": "sub", "144": "sub"},
+    "stop": {"5": "main", "135": "tool", "145": "sub"},
+    "max_rpm": {"tool": 4000, "main": 4000, "sub": 4000}
+  },
+  "chuck_inch": {"main": 10, "sub": 8},
+  "codes": [
+    {
+      "code": "M133",
+      "title": {"nb": "Roterende verktøy med klokken", "en": "Live tool forward"},
+      "help": {"nb": "Turtallet står i P.", "en": "The speed is given in P."},
+      "insert": "M133 P2000"
+    },
+    {
+      "code": "M134",
+      "title": {"nb": "Roterende verktøy mot klokken", "en": "Live tool reverse"},
+      "help": {"nb": "Turtallet står i P.", "en": "The speed is given in P."},
+      "insert": "M134 P2000"
+    },
+    {
+      "code": "M135",
+      "title": {"nb": "Roterende verktøy stopp", "en": "Live tool stop"}
+    },
+    {
+      "code": "M154",
+      "title": {"nb": "C-akse på", "en": "C axis engage"}
+    },
+    {
+      "code": "M155",
+      "title": {"nb": "C-akse av", "en": "C axis disengage"}
+    },
+    {
+      "code": "M14",
+      "title": {"nb": "Hovedspindel låst", "en": "Main spindle clamp"}
+    },
+    {
+      "code": "M15",
+      "title": {"nb": "Hovedspindel løs", "en": "Main spindle unclamp"}
+    },
+    {
+      "code": "M21",
+      "title": {"nb": "Bakdokke frem", "en": "Tailstock advance"}
+    },
+    {
+      "code": "M22",
+      "title": {"nb": "Bakdokke tilbake", "en": "Tailstock retract"}
+    },
+    {
+      "code": "M97",
+      "title": {"nb": "Lokalt underprogram", "en": "Local subprogram"},
+      "help": {
+        "nb": "Hopper til N-nummeret i P i samme program, og tilbake ved M99.",
+        "en": "Jumps to the N number in P in the same program, and back at M99."
+      },
+      "insert": "M97 P1000"
+    },
+    {
+      "code": "G154",
+      "title": {"nb": "Flere nullpunkter", "en": "Additional work offsets"},
+      "help": {"nb": "P1–P99, som G54.1 på Fanuc.", "en": "P1–P99, like G54.1 on Fanuc."},
+      "insert": "G154 P1"
+    },
+    {
+      "code": "G112",
+      "title": {"nb": "Polarinterpolasjon på", "en": "Cartesian to polar on"},
+      "help": {"nb": "X og Y på enden av delen kjøres med X og C.", "en": "X and Y on the face are run with X and C."},
+      "insert": "G112"
+    },
+    {
+      "code": "G113",
+      "title": {"nb": "Polarinterpolasjon av", "en": "Cartesian to polar off"}
+    },
+    {
+      "code": "M143",
+      "title": {"nb": "Andre spindel med klokken", "en": "Sub-spindle forward"},
+      "help": {"nb": "Turtallet står i P.", "en": "The speed is given in P."},
+      "insert": "M143 P1000"
+    },
+    {
+      "code": "M144",
+      "title": {"nb": "Andre spindel mot klokken", "en": "Sub-spindle reverse"},
+      "help": {"nb": "Turtallet står i P.", "en": "The speed is given in P."},
+      "insert": "M144 P1000"
+    },
+    {
+      "code": "M145",
+      "title": {"nb": "Andre spindel stopp", "en": "Sub-spindle stop"}
+    },
+    {
+      "code": "G14",
+      "title": {"nb": "Bytt til andre spindel", "en": "Swap to the sub-spindle"},
+      "help": {
+        "nb": "Programmet etter G14 gjelder andre spindel, til G15.",
+        "en": "The program after G14 applies to the sub-spindle, until G15."
+      }
+    },
+    {
+      "code": "G15",
+      "title": {"nb": "Tilbake til hovedspindelen", "en": "Back to the main spindle"}
+    }
+  ]
+}

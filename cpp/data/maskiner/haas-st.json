@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "id": "haas-st",
+  "name": "Haas ST (C/Y)",
+  "maker": "Haas",
+  "type": "lathe",
+  "note": {
+    "nb": "M-kodene er fra kodekortet til Haas. Tidene og turtallene er anslått for ST-20Y.",
+    "en": "The M codes are from the Haas code card. The times and speeds are estimated for the ST-20Y."
+  },
+  "source": "Haas Lathe G & M Code Card: https://web.mae.ufl.edu/designlab/TA/Manuals/Haas%20Lathe%20G&M%20Code%20Card.pdf",
+  "control": {
+    "dialect": "fanuc",
+    "gcode_system": "A",
+    "speed_limit": "G50",
+    "axis_order": "XYZABC",
+    "speed_in_p": true,
+    "g14_sub_spindle": true
+  },
+  "axes": {"tailstock": true},
+  "spindles": {
+    "start": {"3": "main", "4": "main", "133": "tool", "134": "tool"},
+    "stop": {"5": "main", "135": "tool"},
+    "c_axis_off": [3, 4, 155],
+    "max_rpm": {"tool": 4000, "main": 4000, "sub": 0}
+  },
+  "time": {
+    "rapX": 24000,
+    "rapY": 12000,
+    "rapZ": 24000,
+    "rapC": 36000,
+    "turret": 0.5,
+    "toolChange": 0.5,
+    "spAccTurn": 1200,
+    "spAccMill": 4000
+  },
+  "chuck_inch": {"main": 8, "sub": 5},
+  "lookup": "",
+  "codes": [
+    {
+      "code": "M133",
+      "title": {"nb": "Roterende verktøy med klokken", "en": "Live tool forward"},
+      "help": {"nb": "Turtallet står i P.", "en": "The speed is given in P."},
+      "insert": "M133 P2000"
+    },
+    {
+      "code": "M134",
+      "title": {"nb": "Roterende verktøy mot klokken", "en": "Live tool reverse"},
+      "help": {"nb": "Turtallet står i P.", "en": "The speed is given in P."},
+      "insert": "M134 P2000"
+    },
+    {
+      "code": "M135",
+      "title": {"nb": "Roterende verktøy stopp", "en": "Live tool stop"}
+    },
+    {
+      "code": "M154",
+      "title": {"nb": "C-akse på", "en": "C axis engage"}
+    },
+    {
+      "code": "M155",
+      "title": {"nb": "C-akse av", "en": "C axis disengage"}
+    },
+    {
+      "code": "M14",
+      "title": {"nb": "Hovedspindel låst", "en": "Main spindle clamp"}
+    },
+    {
+      "code": "M15",
+      "title": {"nb": "Hovedspindel løs", "en": "Main spindle unclamp"}
+    },
+    {
+      "code": "M21",
+      "title": {"nb": "Bakdokke frem", "en": "Tailstock advance"}
+    },
+    {
+      "code": "M22",
+      "title": {"nb": "Bakdokke tilbake", "en": "Tailstock retract"}
+    },
+    {
+      "code": "M97",
+      "title": {"nb": "Lokalt underprogram", "en": "Local subprogram"},
+      "help": {
+        "nb": "Hopper til N-nummeret i P i samme program, og tilbake ved M99.",
+        "en": "Jumps to the N number in P in the same program, and back at M99."
+      },
+      "insert": "M97 P1000"
+    },
+    {
+      "code": "G154",
+      "title": {"nb": "Flere nullpunkter", "en": "Additional work offsets"},
+      "help": {"nb": "P1–P99, som G54.1 på Fanuc.", "en": "P1–P99, like G54.1 on Fanuc."},
+      "insert": "G154 P1"
+    },
+    {
+      "code": "G112",
+      "title": {"nb": "Polarinterpolasjon på", "en": "Cartesian to polar on"},
+      "help": {"nb": "X og Y på enden av delen kjøres med X og C.", "en": "X and Y on the face are run with X and C."},
+      "insert": "G112"
+    },
+    {
+      "code": "G113",
+      "title": {"nb": "Polarinterpolasjon av", "en": "Cartesian to polar off"}
+    }
+  ],
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G40 G80 G97 G99", "G53 G0 X0.", "G53 G0 Z0."]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M5", "M9", "G53 G0 X0.", "G53 G0 Z0.", "M30"]
+    }
+  ]
+}

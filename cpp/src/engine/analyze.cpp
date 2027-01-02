@@ -89,7 +89,7 @@ Analysis analyze(const Doc& doc, const std::vector<const Doc*>& docs, bool legac
   for (int i = 0; i < (int)ix.bl.size(); i++) {
     if (pr0(i)) continue;
     const Block& b = *ix.bl[i];
-    for (auto& e : b.errs) prob(i, "feil", e.msg, e.s, e.e);
+    for (auto& e : b.errs) prob(i, "feil", e.msg, md.osp ? -1 : e.s, md.osp ? -1 : e.e);  // på Okuma gjelder stedet den oversatte linjen
     if (b.empty && b.cm.empty()) continue;
     auto w = [&](char L) { return b.word(L); };
     const Prog* pr = progOf(ix, i);
@@ -112,7 +112,7 @@ Analysis analyze(const Doc& doc, const std::vector<const Doc*>& docs, bool legac
     if (hasNext && hasM(6)) { if (!T) lastT = nextT; hasNext = false; }
     if (T) { lastT = tx(T); tSince = true; }
     bool g6566 = b.hasG(650) || b.hasG(660);
-    bool tTool = !atc && T && !(doc.lathe && T->hasStatic() && T->v >= 100 && std::fmod(T->v, 100) == 0) && !(T->hasStatic() && T->v == 0) && !g6566;
+    bool tTool = !atc && T && !(doc.lathe && !md.mill && T->hasStatic() && T->v >= 100 && std::fmod(T->v, 100) == 0) && !(T->hasStatic() && T->v == 0) && !g6566;
     if (tc || hasM(6) || tTool) {
       const Word *S = nullptr, *F = nullptr;
       int end = pr ? pr->end : (int)ix.bl.size();
@@ -131,7 +131,7 @@ Analysis analyze(const Doc& doc, const std::vector<const Doc*>& docs, bool legac
       const Word *bw = w('B'), *dw = w('D');
       std::string ex = tc ? "B" + (bw ? tx(bw) : std::string("-90")) + (dw && dw->hasStatic() && dw->v ? N_(", dreieverktøy ") + jsNum(dw->v) : std::string(N_(", roterende"))) : "";
       std::string nm;
-      if (doc.lathe && !(md.g361 && atc) && T && T->hasStatic() && T->v >= 100 && !T->dec) nm = "T" + pad4(dll(T->v));
+      if (doc.lathe && !md.mill && !(md.g361 && atc) && T && T->hasStatic() && T->v >= 100 && !T->dec) nm = "T" + pad4(dll(T->v));
       else nm = "T" + lastT;
       if (tc && !tSince) prob(i, "advarsel", tr("G361 uten T siden forrige skifte: samme verktøy blir stående"));
       tSince = false;
@@ -139,7 +139,7 @@ Analysis analyze(const Doc& doc, const std::vector<const Doc*>& docs, bool legac
       if (c1.empty()) c1 = tid(i);
       if (!tList.empty()) {
         const double tv = parseNum(lastT);
-        const long n = tNo(c1), t = tv >= 0 && tv < 1e9 ? (long)tv : -1, pl = doc.lathe && t >= 100 ? t / 100 : t;  // T0101 er verktøy 1
+        const long n = tNo(c1), t = tv >= 0 && tv < 1e9 ? (long)tv : -1, pl = doc.lathe && !md.mill && t >= 100 ? t / 100 : t;  // T0101 er verktøy 1
         if (c1.empty() || (n > 0 && n != t && n != pl))
           for (long q : {t, pl}) if (auto k = tList.find(q); k != tList.end()) { c1 = k->second; break; }
       }
@@ -150,7 +150,7 @@ Analysis analyze(const Doc& doc, const std::vector<const Doc*>& docs, bool legac
       if (S && S->hasStatic()) it->S = S->v;
       if (F && F->hasStatic()) it->F = F->v;
       double lt = parseNum(lastT);
-      it->tn = doc.lathe && lt >= 100 ? std::floor(lt / 100) : lt;
+      it->tn = doc.lathe && !md.mill && lt >= 100 ? std::floor(lt / 100) : lt;
     }
     for (double m : b.M) if (!arg && isWait(m, ctl)) add("wait", i, "M" + jsNum(m), tr("Ventekode"));
     if (md.tail && !arg) for (double m : b.M) for (auto& t : doc.tail) if (t.first == m) add("tail", i, "M" + jsNum(m) + (t.second ? tr(" bakdokke frem") : tr(" bakdokke tilbake")), trim(text));

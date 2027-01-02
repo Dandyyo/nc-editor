@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": "dn-puma",
+  "name": "DN Solutions Puma (Doosan)",
+  "maker": "DN Solutions",
+  "type": "lathe",
+  "note": {
+    "nb": "M-kodene er fra listen til Doosan TT. Kontroller dem mot din Puma. Turtall og ilgang er fra databladet til Puma 2600LY, resten av tidene er anslått.",
+    "en": "The M codes are from the Doosan TT list. Check them against your Puma. Speeds and rapids are from the Puma 2600LY data sheet, the other times are estimated."
+  },
+  "source": "https://www.helmancnc.com/doosan-tt-series-m-code-list/ , https://www.millscnc.co.uk/product/puma-2600ly-ii/",
+  "control": {"dialect": "fanuc", "gcode_system": "A", "speed_limit": "G50", "axis_order": "XZCY"},
+  "spindles": {
+    "start": {"3": "main", "4": "main", "33": "tool", "34": "tool", "103": "sub", "104": "sub"},
+    "stop": {"5": "main", "35": "tool", "105": "sub"},
+    "c_axis_off": [3, 4, 103, 104],
+    "max_rpm": {"tool": 5000, "main": 4000, "sub": 0}
+  },
+  "time": {
+    "rapX": 30000,
+    "rapY": 10000,
+    "rapZ": 30000,
+    "rapC": 72000,
+    "turret": 0.3,
+    "toolChange": 0.3,
+    "spAccTurn": 1200,
+    "spAccMill": 5000
+  },
+  "chuck_inch": {"main": 10, "sub": 6},
+  "lookup": "Fanuc dreiebenk",
+  "codes": [
+    {
+      "code": "M33",
+      "title": {"nb": "Roterende verktøy med klokken", "en": "Live tool spindle forward"},
+      "insert": "M33 S2000"
+    },
+    {
+      "code": "M34",
+      "title": {"nb": "Roterende verktøy mot klokken", "en": "Live tool spindle reverse"},
+      "insert": "M34 S2000"
+    },
+    {
+      "code": "M35",
+      "title": {"nb": "Roterende verktøy stopp / C-akse valgt", "en": "Live tool spindle stop / C axis selected"}
+    },
+    {
+      "code": "M103",
+      "title": {"nb": "Andre spindel med klokken", "en": "Right spindle forward"}
+    },
+    {
+      "code": "M104",
+      "title": {"nb": "Andre spindel mot klokken", "en": "Right spindle reverse"}
+    },
+    {
+      "code": "M105",
+      "title": {"nb": "Andre spindel stopp", "en": "Right spindle stop"}
+    },
+    {
+      "code": "M135",
+      "title": {"nb": "C-akse valgt, andre spindel", "en": "C2 axis selected"}
+    },
+    {
+      "code": "M68",
+      "title": {"nb": "Kjoks lukk", "en": "Chuck clamp"}
+    },
+    {
+      "code": "M69",
+      "title": {"nb": "Kjoks åpne", "en": "Chuck unclamp"}
+    },
+    {
+      "code": "M89",
+      "title": {"nb": "Spindelbrems høy", "en": "Spindle clamp, high"}
+    },
+    {
+      "code": "M88",
+      "title": {"nb": "Spindelbrems lav", "en": "Spindle clamp, low"}
+    },
+    {
+      "code": "M90",
+      "title": {"nb": "Spindelbrems av", "en": "Spindle unclamp"}
+    },
+    {
+      "code": "M203",
+      "title": {"nb": "Spindlene likt, med klokken", "en": "Synchronized speed forward"}
+    },
+    {
+      "code": "M205",
+      "title": {"nb": "Synkronisering stopp", "en": "Synchronization stop"}
+    }
+  ],
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G40 G80 G97 G99", "G28 U0.", "G28 W0."]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M5", "M9", "G28 U0.", "G28 W0.", "M30"]
+    }
+  ]
+}

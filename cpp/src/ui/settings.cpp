@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "../engine/i18n.h"
+#include "../engine/machinefile.h"
 #include "../engine/machines.h"
 
 using namespace nc;
@@ -183,7 +184,7 @@ void readSettings(const json& j, Settings& o) {
   if (!j.is_object()) return;
   rd(j, o);
   if (o.kinds.empty()) o.kinds.insert("tool");
-  if (o.mach != "auto" && !knownMachine(o.mach)) o.mach = "auto";
+  if (!validMachineId(o.mach)) o.mach = "auto";  // mangler filen til en egen maskin akkurat nå, huskes valget likevel
   if (o.lang != "en") o.lang = "nb";
   if (o.recent.size() > RECENT_N) o.recent.resize(RECENT_N);
   // «Sikker start» for NTX hadde G90 til og med 2.13.2. Det er en dreiesyklus der, så snutter som er lagret uendret, får den nye teksten
@@ -194,6 +195,7 @@ json writeSettings(const Settings& o) {
   json j = wr(o);
   // tider og kodesnutter som er lik standarden, lagres ikke. Da får brukeren med seg bedre standardverdier i neste versjon
   for (auto& [k, c] : o.time) if (timeJson(c) == timeJson(timeDefaults(k))) j["time"].erase(k);
+  for (auto& [k, c] : o.smax) if (const auto& m = machineDef(k); m.id == k && std::equal(c.begin(), c.end(), m.smax)) j["smax"].erase(k);
   if (!o.snippets.is_array() || o.snippets == defaultSnippets()) j.erase("snippets");
   return j;
 }

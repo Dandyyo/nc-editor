@@ -12,7 +12,7 @@ TOK = re.compile(r'//[^\n]*|/\*.*?\*/|R"\(.*?\)"|\'(?:[^\'\\\n]|\\.)+\'|' + LIT,
 ESC = {'n': b'\n', 't': b'\t', 'r': b'\r', '0': b'\0', '"': b'"', '\\': b'\\', '?': b'?', "'": b"'"}
 # Tekst på norsk som med vilje ikke oversettes: nøkler, ord i kommentarer som gjenkjennes, og utskrift bare for testene
 URORT = {'frem', 'fram', 'på', 'Språk / Language', 'Norsk', 'feil', 'stikkstål', 'tråd', '\\bBOR\\b'}
-URORT_FIL = {'src/ui/tools.cpp', 'src/ui/cutsim.cpp', 'src/ui/lang.cpp'}  # ordlister for verktøy og oppslag
+URORT_FIL = {'src/ui/machinedir.cpp', 'src/ui/tools.cpp', 'src/ui/cutsim.cpp', 'src/ui/lang.cpp'}  # ordlister for verktøy og oppslag
 
 
 def c_tekst(l):
@@ -63,8 +63,10 @@ def i_data():
     for s in d['samples']:
         add(s['name'], 'eksempel')
         for k in re.findall(r'\([^)]*\)', s['text']): add(k, 'eksempel')
-    for l in re.findall(r'd\.snippets = (.*?);\n', open('src/engine/machines.cpp', encoding='utf-8').read(), re.S):
-        for k in re.findall(r'\([^)"]*[A-ZÆØÅ]{3}[^)"]*\)', l): add(k, 'snutt')
+    for f in sorted(glob.glob('data/maskiner/*.json')):
+        m = json.load(open(f, encoding='utf-8'))
+        for x in m.get('snippets', []):
+            for k in re.findall(r'\([^)"]*[A-ZÆØÅ]{3}[^)"]*\)', x['code'] if isinstance(x['code'], str) else '\n'.join(x['code'])): add(k, 'snutt i ' + f)
     return r
 
 
@@ -109,7 +111,7 @@ def main():
         if re.search('[æåÆÅ]|ø[a-z]|[a-z]ø', e) or not e: feil.append(f'norsk eller tom tekst: {k!r} / {e!r}')
         if k[0] == '(' and k.upper() == k and k in i_data() and (e[0] != '(' or e[-1] != ')' or not e.isascii()): feil.append(f'NC-kommentar: {e!r}')
     feil += wiki()
-    for x in feil[:60]: print('AVVIK', x)
+    for x in feil[:int(os.environ.get('MAKS', 60))]: print('AVVIK', x)
     print(f'{len(alle)} tekster, {len(feil)} feil')
     return 1 if feil else 0
 

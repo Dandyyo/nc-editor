@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "fanuc-mill",
+  "name": {"nb": "Fanuc fresemaskin", "en": "Fanuc machining centre"},
+  "maker": "Fanuc",
+  "type": "mill",
+  "note": {
+    "nb": "For vanlige maskineringssentre med Fanuc-styring. Turtall og tider er anslått.",
+    "en": "For ordinary machining centres with a Fanuc control. Speed and times are estimated."
+  },
+  "control": {"dialect": "fanuc", "gcode_system": "B", "speed_limit": "G92", "axis_order": "XYZABC"},
+  "spindles": {
+    "start": {"3": "tool", "4": "tool"},
+    "stop": {"5": "tool"},
+    "c_axis_off": [],
+    "max_rpm": {"tool": 12000, "main": 0, "sub": 0}
+  },
+  "time": {"rapX": 36000, "rapY": 36000, "rapZ": 30000, "toolChange": 4, "spAccMill": 5000},
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G17 G40 G49 G80 G90 G94", "G91 G28 Z0.", "G90 G54"]
+    },
+    {
+      "name": {"nb": "Verktøyskifte", "en": "Tool change"},
+      "code": ["G91 G28 Z0.", "G90 T1 M6", "G54 G0 X0. Y0.", "S3000 M3", "G43 H1 Z50. M8"]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M9", "M5", "G91 G28 Z0.", "G28 Y0.", "G90", "M30"]
+    }
+  ]
+}

@@ -30,7 +30,7 @@ Some of what is checked:
 
 Open **Plot → Stop conditions**. At the bottom you turn the checks on and off.
 
-- **Highest spindle speed** is set for milling, main spindle and second spindle. 0 means no check. For Integrex the numbers are set for i-450H S; correct them for other machines.
+- **Highest spindle speed** is set for milling, main spindle and second spindle. 0 means no check. The numbers follow [the machine](Your-own-machines.md), and for Integrex they apply to the i-450H S. Correct them for your machine.
 - **Tolerance for arcs** is 0.02 mm by default.
 - A left-hand cutting tool should have `LH` or `LEFT` in the comment. Otherwise you are warned when it runs with M4.
 

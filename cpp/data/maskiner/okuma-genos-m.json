@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "id": "okuma-genos-m",
+  "name": "Okuma Genos M",
+  "maker": "Okuma",
+  "type": "mill",
+  "note": {
+    "nb": "Programmet oversetter OSP til det simuleringen kjenner: G15 H, G56 H, G71 og M53, CALL og variabler. Koder som ikke er med, gir en advarsel. Ikke prøvd mot en ekte maskin. Turtall og tider er anslått for M560-V.",
+    "en": "The program translates OSP to what the simulation knows: G15 H, G56 H, G71 and M53, CALL and variables. Codes that are not included give a warning. Not tested against a real machine. Speed and times are estimated for the M560-V."
+  },
+  "control": {"dialect": "okuma-osp", "gcode_system": "B", "speed_limit": "G92", "axis_order": "XYZABC"},
+  "spindles": {
+    "start": {"3": "tool", "4": "tool"},
+    "stop": {"5": "tool"},
+    "c_axis_off": [],
+    "max_rpm": {"tool": 15000, "main": 0, "sub": 0}
+  },
+  "time": {"rapX": 40000, "rapY": 40000, "rapZ": 32000, "toolChange": 4, "spAccMill": 8000},
+  "codes": [
+    {
+      "code": "G15",
+      "title": {"nb": "Velg nullpunkt", "en": "Select work offset"},
+      "help": {"nb": "H er nummeret.", "en": "H is the number."},
+      "insert": "G15 H1"
+    },
+    {
+      "code": "G56",
+      "title": {"nb": "Lengdekorreksjon i Z", "en": "Tool length offset in Z"},
+      "help": {"nb": "H er nummeret, som G43 H på Fanuc.", "en": "H is the number, like G43 H on Fanuc."},
+      "insert": "G56 H1 Z50."
+    },
+    {
+      "code": "G53",
+      "title": {"nb": "Lengdekorreksjon av", "en": "Tool length offset cancel"}
+    },
+    {
+      "code": "G71",
+      "title": {"nb": "Nivået M53 går tilbake til", "en": "Return level for M53"},
+      "help": {"nb": "Z er høyden.", "en": "Z is the height."},
+      "insert": "G71 Z50."
+    },
+    {
+      "code": "M53",
+      "title": {"nb": "Retrett til G71 i borsyklus", "en": "Return to the G71 level in a cycle"}
+    },
+    {
+      "code": "M54",
+      "title": {"nb": "Retrett til R i borsyklus", "en": "Return to the R level in a cycle"}
+    },
+    {
+      "code": "CALL",
+      "title": {"nb": "Underprogram", "en": "Subprogram"},
+      "help": {"nb": "Q er antall ganger.", "en": "Q is the number of times."},
+      "insert": "CALL O100"
+    },
+    {
+      "code": "RTS",
+      "title": {"nb": "Tilbake fra underprogram", "en": "Return from subprogram"}
+    }
+  ],
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G17 G40 G80 G90 G94", "G53 Z500.", "G15 H1"]
+    },
+    {
+      "name": {"nb": "Verktøyskifte", "en": "Tool change"},
+      "code": ["T1 M6", "G15 H1", "G0 X0. Y0.", "S3000 M3", "G56 H1 Z50. M8"]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M9", "M5", "G0 Z500.", "M2"]
+    }
+  ]
+}

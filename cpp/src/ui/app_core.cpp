@@ -79,6 +79,7 @@ void App::setLang(const std::string& l) {
   gen++;
   if (worker.joinable()) worker.join();
   setLanguage(O, l);
+  machLang();
   clearParseCache(); clearIndexCache();
   simCache.clear(); simOrder.clear(); cutKey.clear(); posKey.clear(); modelKey.clear();
   msgText.clear(); findInfo.clear(); allInfo.clear(); dbgMsg.clear();
@@ -231,6 +232,7 @@ nc::Doc App::engineDoc(const Document& d) const {
   }
   return e;
 }
+// Mangler filen til maskinen, beholdes navnet, og programmet regnes som Fanuc dreiebenk til filen er på plass igjen
 void App::setCtl(Document* d, const std::string& c) { d->ctl = normCtl(c); }
 // Linjeslutten i en tekst. Har teksten ingen (en tom fil, eller bare én linje), gjelder standarden
 static std::string eolOf(const std::string& text, const std::string& std_) {
@@ -472,7 +474,7 @@ void App::refresh(bool force) {
   if (!d) return;
   findStart(*d);
   nc::Opt o = simOpt(*d);
-  json k = {d->id, o.calc, o.skip, o.home, o.links, o.tail, o.tcpT, o.prog, O.start, d->ctl, timeJson(o.tm), o.arcTol, o.spinCheck, o.ck.css, o.ck.comp, o.ck.smax[0], o.ck.smax[1], o.ck.smax[2]};
+  json k = {d->id, o.calc, o.skip, o.home, o.links, o.tail, o.tcpT, o.prog, O.start, d->ctl, timeJson(o.tm), o.arcTol, machinesGen(), o.spinCheck, o.ck.css, o.ck.comp, o.ck.smax[0], o.ck.smax[1], o.ck.smax[2]};
   if (o.lim) { auto& l = *o.lim; k.push_back({l.x0, l.x1, l.y0, l.y1, l.m, l.x, l.y, l.z, l.z0, l.z1, l.b, l.b0, l.b1, l.c, l.c0, l.c1}); }
   for (auto& x : docs) k.push_back(std::to_string(x->id) + ":" + std::to_string(x->text.ver) + ":" + x->ctl);
   std::string key = dumpSafe(k);
@@ -558,7 +560,7 @@ void App::ready() {
   plot.rap = O.rap; plot.col = O.col; plot.section = O.section; plot.solidCol = O.solidCol; plot.opPath = O.opPath; plot.holdMode = O.holdMode;
   const bool same = solidRun && solidRun->path == sim->path;  // bevegelsene er de samme, så emnet på skjermen gjelder fortsatt
   if (same) solidGen = sim->gen;
-  plot.setMachine(m, true, same);
+  plot.setMachine(m, !machineDef(m->ctl).mill, same);
   if (newD) plot.fit();
   plot.setPos((int)m->steps.size());
   if (selSim) applySel();
@@ -572,6 +574,7 @@ void App::simText() {
 bool App::suggestStock(Stock& k) {
   if (!fresh()) return false;
   const auto g = guessStock(*sim->m, &tdefs);
+  if (g.box) { k.cyl = false; k.x0 = g.b[0]; k.x1 = g.b[1]; k.y0 = g.b[2]; k.y1 = g.b[3]; k.z0 = g.b[4]; k.z1 = g.b[5]; k.sub = false; return true; }
   if (g.d <= 0) return false;
   k.cyl = true; k.id = 0; k.d = g.d; k.l = g.l; k.z = g.z; k.sub = g.hasSub; k.subL = g.subL;
   return true;

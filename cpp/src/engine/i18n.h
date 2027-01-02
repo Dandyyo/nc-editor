@@ -4,10 +4,12 @@
 #include <atomic>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 namespace i18n {
 extern std::atomic<bool> en;                                     // engelsk er valgt
-void add(std::string_view norsk, std::string_view engelsk);      // fyll tabellen før noen tråd er startet
+void addAll(const std::vector<std::pair<std::string, std::string>>& norskOgEngelsk);  // kan kalles mens andre tråder leser
 const char* find(std::string_view norsk) noexcept;               // nullptr når teksten ikke er oversatt
 std::string comments(const std::string& code, bool always = false);  // oversetter hele (kommentarer) i eksempler og snutter når engelsk er valgt
 }

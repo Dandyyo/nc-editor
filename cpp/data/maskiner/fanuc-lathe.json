@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "fl",
+  "name": {"nb": "Fanuc dreiebenk C/Y", "en": "Fanuc lathe C/Y"},
+  "maker": "Fanuc",
+  "type": "lathe",
+  "note": {"nb": "Tidene er anslått.", "en": "The times are estimated."},
+  "control": {"dialect": "fanuc", "gcode_system": "A", "speed_limit": "G50", "axis_order": "XZCY"},
+  "spindles": {
+    "start": {"3": "auto", "4": "auto"},
+    "stop": {
+      "5": ["tool", "main"]
+    },
+    "tool_codes_known": true,
+    "c_axis_off": [3, 4]
+  },
+  "time": {
+    "rapX": 24000,
+    "rapY": 10000,
+    "rapZ": 30000,
+    "rapB": 10800,
+    "rapC": 36000,
+    "accRap": 4.9,
+    "accFeed": 2,
+    "jdev": 0.02,
+    "minBlock": 1,
+    "rotFeed": 18000,
+    "toolChange": 1,
+    "turret": 1,
+    "spAccMill": 5000,
+    "spAccTurn": 1000,
+    "modeChange": 1.5,
+    "mCode": 0.25,
+    "bIndex": 0.8,
+    "extCall": 15,
+    "factor": 100
+  },
+  "chuck_inch": {"main": 12, "sub": 10},
+  "lookup": "Fanuc dreiebenk",
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G40 G80 G97 G99", "G28 U0.", "G28 W0."]
+    },
+    {
+      "name": {"nb": "Programslutt", "en": "Program end"},
+      "code": ["M5", "M9", "G28 U0.", "G28 W0.", "M30"]
+    }
+  ]
+}

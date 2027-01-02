@@ -30,7 +30,7 @@ Blant det som kontrolleres:
 
 Åpne **Plott → Stoppbetingelser**. Nederst slår du kontrollene av og på.
 
-- **Høyeste turtall** settes for fres, hovedspindel og andre spindel. 0 betyr ingen kontroll. For Integrex er tallene satt for i-450H S; rett dem for andre maskiner.
+- **Høyeste turtall** settes for fres, hovedspindel og andre spindel. 0 betyr ingen kontroll. Tallene følger [maskinen](Egne-maskiner.md), og for Integrex gjelder de i-450H S. Rett dem for din maskin.
 - **Toleranse for buer** er 0,02 mm fra start.
 - Et venstreskjærende verktøy bør ha `LH` eller `VENSTRE` i kommentaren. Ellers får du melding når det går med M4.
 

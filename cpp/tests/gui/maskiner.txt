@@ -1,0 +1,80 @@
+; egne maskiner: lage, lagre, hente inn, slette, og at de huskes til neste start
+open @EKS@/eksempel-fres.nc
+ro
+ctlis fanuc-mill
+dlg mach
+wait 5
+dlgfits
+mach is fanuc-mill
+mach new fanuc-mill
+mach navn Fres på verkstedet
+mach rapx 12000
+mach tab 1
+wait 3
+mach tab 2
+wait 3
+mach tab 3
+wait 3
+mach tab 4
+wait 3
+mach tab 5
+wait 3
+mach tab 0
+wait 3
+mach save
+mach is fres-pa-verkstedet
+mach has fres-pa-verkstedet
+mach err
+; samme navn en gang til går ikke
+mach new fanuc-mill
+mach navn Fres på verkstedet
+mach nosave samme navn
+mach import tests/gui/maskin-vi.json
+mach has hall3-lynx
+keys escape
+wait 3
+dlg mach
+wait 3
+mach pick hall3-lynx
+mach tab 4
+wait 3
+mach tab 5
+wait 3
+keys escape
+wait 3
+dlgis
+ctl hall3-lynx
+ro
+ctlis hall3-lynx
+ctl fres-pa-verkstedet
+ro
+; feil i en fil stopper ikke de andre
+mach write feil.json {"name":"Feil","tipe":"mill"}
+mach read
+mach err Mente du «type»
+mach has hall3-lynx
+lang en
+ro
+dlg mach
+wait 5
+mach err Did you mean "type"
+dlgfits
+mach pick okuma-lb
+mach tab 3
+wait 3
+=== ny start
+; maskinen til programmet og filene er husket
+ro
+ctlis fres-pa-verkstedet
+mach has fres-pa-verkstedet
+msgis feil.json
+mach pick hall3-lynx
+mach delete
+mach hasnot hall3-lynx
+ro
+mach pick fres-pa-verkstedet
+mach delete
+mach hasnot fres-pa-verkstedet
+ro
+; navnet på maskinen blir stående, og programmet kan fortsatt simuleres
+ctlis fres-pa-verkstedet

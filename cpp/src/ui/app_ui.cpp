@@ -94,7 +94,7 @@ float bw(const char* t) { return ImGui::CalcTextSize(t, nullptr, true).x + ImGui
 float cw(const char* t) { return ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + ImGui::CalcTextSize(t, nullptr, true).x; }
 }  // namespace
 
-std::string ctlName(const std::string& c) { return knownMachine(c) ? std::string(tr(machineDef(c).name)) : c; }
+std::string ctlName(const std::string& c) { return knownMachine(c) ? std::string(tr(machineDef(c).name)) : c + tr(" (mangler)"); }
 
 
 void App::statusBar() {
@@ -116,7 +116,10 @@ void App::statusBar() {
   ImGui::SameLine(330 * scale);
   ImGui::SetNextItemWidth(190 * scale);
   if (ImGui::BeginCombo("##ctl", ctlName(d->ctl).c_str())) {
-    for (auto& c : machines()) if (ImGui::Selectable(tr(c.name), d->ctl == c.id)) { setCtl(d, c.id); d->autoCtl = false; saveSession(); refresh(); }
+    std::string c;
+    if (machMenu(d->ctl, c)) { setCtl(d, c); d->autoCtl = false; saveSession(); refresh(); }
+    ImGui::Separator();
+    if (ImGui::Selectable(tr("Lag eller endre maskin …"))) openDlg("mach");
     ImGui::EndCombo();
   }
   if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) ImGui::SetTooltip("%s", d->autoCtl ? tr("Maskinen er funnet ut fra koden") : tr("Maskinen er valgt"));
@@ -428,8 +431,8 @@ void App::navTab() {
     ImGui::SeparatorText(tr("Utstrekning (mating)"));
     for (int k = 0; k < 3; k++) {
       if (k == 1 && std::fabs(bb->lo[1]) < 1e-9 && std::fabs(bb->hi[1]) < 1e-9) continue;
-      double s = k == 0 ? 2 : 1;
-      ImGui::Text(tr("%s: %s til %s"), k == 0 ? "X ø" : k == 1 ? "Y" : "Z", fmt(bb->lo[k] * s, 3).c_str(), fmt(bb->hi[k] * s, 3).c_str());
+      const bool dm = k == 0 && !machineDef(sim->m->ctl).mill; double s = dm ? 2 : 1;
+      ImGui::Text(tr("%s: %s til %s"), dm ? "X ø" : k == 0 ? "X" : k == 1 ? "Y" : "Z", fmt(bb->lo[k] * s, 3).c_str(), fmt(bb->hi[k] * s, 3).c_str());
     }
   }
 }
@@ -579,9 +582,11 @@ void App::refTab() {
   std::set<std::string> cyG;
   for (auto& c : data["cycles"]) if (cyc::fits(c, cur()->ctl)) cyG.insert(c["g"].get<std::string>());
   std::vector<const json*> groups;
+  const std::optional<json> own = lang::ownCodes(cur()->ctl);
+  if (own) groups.push_back(&*own);
   for (auto& g : data["ref"]) if (lang::fits(g["t"], cur()->ctl)) groups.push_back(&g);
   auto special = [](const std::string& t) { return t.find("NTX") != std::string::npos || t.find("Integrex") != std::string::npos || t.find("QuickTurn") != std::string::npos || t.find("Fanuc dreiebenk") != std::string::npos; };
-  std::stable_sort(groups.begin(), groups.end(), [&](const json* a, const json* b) { return special((*a)["t"]) > special((*b)["t"]); });
+  std::stable_sort(groups.begin() + (own ? 1 : 0), groups.end(), [&](const json* a, const json* b) { return special((*a)["t"]) > special((*b)["t"]); });
   // Alt er lukket til brukeren åpner det. Søk viser alle treff uten å endre hva som er åpnet.
   auto header = [&](const std::string& key, const std::string& label) {
     ImGui::SetNextItemOpen(!rq.empty() || refOpen.count(key), ImGuiCond_Always);
@@ -618,7 +623,7 @@ void App::refTab() {
     if (header(t, label)) {
       for (auto ep : es) {
         const json& e = *ep;
-        ImGui::PushID(ep);
+        ImGui::PushID(own && gp == &*own ? (const void*)(intptr_t)(ep - es[0] + 1) : ep);
         std::string code = e[0];
         float wrapW = ImGui::GetContentRegionAvail().x;
         ImVec2 p0 = ImGui::GetCursorScreenPos();
@@ -812,8 +817,9 @@ void App::plotPanel(float w, float h) {
     double T = 0;
     if (n > 0) T = m.steps[n - 1].t1;
     if (tpos >= (int)m.tl.size()) T = m.time;
-    auto P = [&](int i) { return s ? fmt(m.pts[s->b * 3 + i] * (i == 0 ? 2 : 1), 3) : std::string("–"); };
-    std::vector<std::array<std::string, 3>> a = {{"X ø", P(0), "x"}, {"Y", P(1), "y"}, {"Z", P(2), ""}};
+    const bool dm = !machineDef(d->ctl).mill;
+    auto P = [&](int i) { return s ? fmt(m.pts[s->b * 3 + i] * (i == 0 && dm ? 2 : 1), 3) : std::string("–"); };
+    std::vector<std::array<std::string, 3>> a = {{dm ? "X ø" : "X", P(0), "x"}, {"Y", P(1), "y"}, {"Z", P(2), ""}};
     if (machineDef(d->ctl).tail) { a.push_back({"C", s ? fmt(s->C, 3) : "–", ""}); a.push_back({tr("Bakdokke"), s && s->tin ? tr("frem") : tr("tilbake"), ""}); }
     if (isMT(d->ctl)) { a.push_back({"B", s && !isNil(s->B) ? fmt(s->B, 3) : "–", ""}); a.push_back({"C", s ? fmt(s->C, 3) : "–", ""}); a.push_back({tr("Spindel"), s ? std::to_string(s->sp) : "–", ""}); }
     a.push_back({"T", s ? fmt(s->T) : "–", ""}); a.push_back({"S", s ? fmt(s->S) : "–", ""}); a.push_back({"F", s ? fmt(s->F) : "–", ""});

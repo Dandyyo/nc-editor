@@ -52,11 +52,12 @@ Machine::Machine(const std::vector<const Doc*>& docs, int main, const Opt& o) : 
       tail[(int)toLL((*it)[1].str())] = tailIn(w);
     }
   }
-  mt = md->mt; tl_ = ctl != "mill"; lathe = tl_ && md->sysA; dia = tl_;
+  mt = md->mt; tl_ = !md->mill; lathe = tl_ && md->sysA; dia = tl_;
   if (!opt.legacyTime) for (int i = 0; i < 3; i++) axNr[i] = (int)md->sysAx.find("XYZ"[i]);
   for (auto& b : ix->bl) if (b->hasG(3610) || b->hasG(3620) || b->hasM(6)) { atc = true; break; }
   hm = tl_ ? V3{opt.home[0] ? opt.home[0] : 100, opt.home[1], opt.home[2]} : opt.home;
   mp = hm;
+  if (md->mill && !opt.legacyTime) spinMode = 0;
   mod.plane = tl_ ? 18 : 17; mod.fm = lathe ? 95 : 94;
   {
     static const std::regex re("([GM])\\s*(\\d+(?:\\.\\d)?)\\s*=\\s*O?(\\d+)", std::regex::icase);
@@ -344,7 +345,8 @@ void Machine::emit(int t, const std::vector<Pt>& list, bool ref, int ln) {
   s.T = m.T; s.F = t == 4 && !tap && !isNil(m.E) && !opt.legacyTime ? m.E : m.F; s.S = m.S; s.len = len; s.dt = dt; s.ref = ref;
   s.w = m.wp ? "54.1P" + std::to_string(m.wp) : std::to_string(m.wcs);
   s.B = abc[1]; s.C = ang();
-  if (mt) s.hasV = vec(eA, s.v);
+  if (mt || (md->mill && !opt.legacyTime && rot && rot->twp && rot->al)) s.hasV = vec(eA, s.v);  // på fres: langs Z, også i et dreid plan (G68.2)
+  if (md->mill && !opt.legacyTime && !s.hasV) { s.v = {0, 0, 1}; s.hasV = true; }
   if (s.hasV && !(rot && rot->twp && rot->al)) {
     double b1 = tilt(), b0 = b1;
     if ((m.len == 434 || m.len == 435) && t > 0 && !isNil(lastRot[1])) b0 = md->b0 + lastRot[1];
@@ -486,7 +488,7 @@ void Machine::checkSpeed(double rpm) {
   const int ln = sLine >= 0 ? sLine : line, dc = sLine >= 0 ? sDoc : top().ix->docId;
   const int k = std::max(0, std::min(2, cm && !md->ownSpin() ? 0 : spinMode));
   if (m.css == 96) {
-    if (opt.ck.css && !m.smax && k != 0) warnAt(ln, dc, std::string(tr("G96 uten turtallsgrense: sett ")) + (md->g92S ? "G92 S…" : "G50 S…") + tr(" først, ellers øker turtallet fritt mot senter"), "advarsel");
+    if (opt.ck.css && !m.smax && k != 0) warnAt(ln, dc, std::string(tr("G96 uten turtallsgrense: sett ")) + (md->g92S && !md->osp ? "G92 S…" : "G50 S…") + tr(" først, ellers øker turtallet fritt mot senter"), "advarsel");
   }
   const double mx = opt.ck.smax[k];
   if (mx > 0 && rpm > mx + 0.5 && (m.css != 96 || m.smax)) {
@@ -880,6 +882,7 @@ void Machine::words(const Block& blk, const Stmts& st) {
     W[k] = val; has[k] = true; dec[k] = w.dec;
     ev.push_back({w.comma ? '\0' : w.L, val});
   }
+  if (md->g14sub) for (size_t i = 0; i < G.size();) { if (G[i] == 140 || G[i] == 150) { sp = G[i] == 140 ? 2 : 1; G.erase(G.begin() + (long)i); } else i++; }  // Haas: G14 flytter programmet til andre spindel
   auto hasG = [&](int g) { return contains(G, g); };
   auto hasM = [&](int x) { return std::find(M.begin(), M.end(), x) != M.end(); };
   auto H = [&](char L) { return has[Li(L)]; };
@@ -922,6 +925,11 @@ void Machine::words(const Block& blk, const Stmts& st) {
   m98 = !opt.legacyTime && (hasM(98) || hasM(198));
   bool g43 = hasG(430) || hasG(440) || hasG(434) || hasG(431) || hasG(435), tc = hasG(3610) || hasG(3620), g361 = md->g361;
   double S0 = m.S;
+  if (md->speedP && H('P') && !H('S')) for (int x : M) { const int k = md->spinOf(x, cm); if (k == 0 || k == 2) { m.S = Wv('P'); sLine = line; sDoc = top().ix->docId; break; } }  // Haas: M133 P2000
+  if (md->mill && !opt.legacyTime) for (char L : {'A', 'B', 'C'}) if (H(L)) {
+    warn(tr("Rotasjonsaksene (A, B og C) er ikke med i simuleringen av fresemaskiner. Delen står stille, og banen vises slik X, Y og Z er programmert."), "advarsel");
+    has[Li(L)] = false;
+  }
   if (H('S') && !(lathe && hasG(500)) && !(md->g92S && hasG(920))) { m.S = Wv('S'); sLine = line; sDoc = top().ix->docId; }
   if (H('F')) { m.F = Wv('F'); m.E = NIL; }
   else if (H('E')) m.E = Wv('E');
@@ -966,9 +974,10 @@ void Machine::words(const Block& blk, const Stmts& st) {
     const int k = md->spinOf(x, cm);
     bool off = false;
     for (int q = 0; q < 3; q++) if (md->stops(x, q)) { spinRun[(size_t)q] = false; off = true; }
+    if (k > 0 && !md->sub2 && md->hasSub()) sp = k;  // ingen kode velger spindel: den som startes, er den det arbeides på
     if (k >= 0) { spinDir[(size_t)k] = (uint8_t)(x % 10); spinMode = k; spinRun[(size_t)k] = true; }
     else if (x == 30 || x == 2) spinRun = {false, false, false};
-    else if (x == 200 || x == 202) spinMode = x == 200 ? 0 : 1;
+    else if ((x == 200 || x == 202) && (maz || opt.legacyTime || !md->ownSpin())) spinMode = x == 200 ? 0 : 1;  // betyr noe annet på maskiner med egne koder
     else if (md->offC(x)) spinMode = sp;  // M46 og M302: C-aksen er sluppet, og da dreies det igjen
     // En ukjent kode med S starter trolig en spindel: M29 S…, eller roterende verktøy på en dreiebenk der koden varierer.
     // Da er det bedre å tie enn å si at ingen spindel går
@@ -1130,6 +1139,7 @@ bool Machine::gcodes(const std::vector<int>& G, double* W, bool* has, bool* dec)
       case 431: m.len = g; break;
       case 434: case 435: m.len = g; warn(tr("TCP (G43.4/G43.5): plottet viser banen til verktøyspissen i delens koordinater")); break;
       case 540: case 550: case 560: case 570: case 580: case 590: m.wcs = g / 10; m.wp = 0; sync(); break;
+      case 1540: if (old) break; [[fallthrough]];  // Haas skriver G154 P der Fanuc har G54.1 P
       case 541: m.wcs = 54; m.wp = (int)jsRound(H('P') && Wv('P') ? Wv('P') : 1); sync(); has[Li('P')] = false; W[Li('P')] = NIL; break;
       case 800: cyc.reset(); if (m.mot > 33) { m.mot = 0; if (!old) lc.hasT = false; } break;
       case 900: case 910: if (la && g == 900) m.mot = 290; else m.abs = g / 10; break;

@@ -43,7 +43,7 @@ struct Settings {
   float fs = 14, ui = 1.0f;
   std::string eol = "crlf", mach = "auto", theme = "auto", lang = "nb";
   std::map<std::string, std::string> start;     // startverdier: "500" -> "1.5"
-  std::map<std::string, std::string> view{{"m", "4"}, {"d", "4"}};
+  std::map<std::string, std::string> view{{"m", "4"}, {"d", "4"}, {"f", "4"}};
   bool side = true, plot = true, split = false, rap = true, tcpT = false;
   std::string tab = "nav", flt = "alt";
   int col = 0;

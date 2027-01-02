@@ -1644,6 +1644,36 @@ Solid solidAt(const SolidRun& run, const Machine& m, int pos) {
 SolidGuess guessStock(const Machine& m, const std::vector<ToolDef>* defs) {
   SolidGuess g;
   const auto& P = m.pts;
+  if (m.md && m.md->mill) {
+    // Blokken rundt alt som freses. En kontur går utenfor delen med verktøyradiusen, men et spor eller et hull går inn i den.
+    // Derfor regnes det fra senter av fresen og fra kanten av boret, med litt tillegg. Med G41/G42 er det programmerte konturen,
+    // og da tas ikke innkjøringen og utkjøringen med. Det er et forslag som skal kontrolleres
+    double lo[3] = {1e30, 1e30, 1e30}, hi[3] = {-1e30, -1e30, -1e30}, face = -1e30;
+    const int N = (int)m.steps.size();
+    auto comp = [&](int i) { return i >= 0 && i < N && m.steps[(size_t)i].comp != 40 && m.steps[(size_t)i].t > 0; };
+    for (int q = 0; q < N; q++) {
+      const Step& s = m.steps[(size_t)q];
+      if (s.t == 0 || s.ref) continue;
+      const bool c = comp(q);
+      if (c ? !comp(q - 1) || !comp(q + 1) : comp(q - 1)) { lo[2] = std::min<double>(lo[2], P[s.b * 3 + 2]); continue; }
+      const ToolDef* d = defs && s.ti >= 0 && s.ti < (int)defs->size() ? &(*defs)[(size_t)s.ti] : nullptr;
+      const double R = d && d->R > 0 ? d->R : 0;
+      const bool side = std::hypot(P[s.b * 3] - P[s.a * 3], P[s.b * 3 + 1] - P[s.a * 3 + 1]) > 1e-3;
+      if (side && d && d->kind == ToolDef::FACE) { for (int k = s.a; k <= s.b; k++) face = std::max<double>(face, P[k * 3 + 2]); continue; }  // planfresen går langt utenfor
+      for (int k = c ? s.a + 1 : s.a; k <= s.b; k++) {
+        const double r = c ? 0 : side ? -R : R;
+        for (int i = 0; i < 2; i++) { lo[i] = std::min(lo[i], P[k * 3 + i] - r); hi[i] = std::max(hi[i], P[k * 3 + i] + r); }
+        lo[2] = std::min<double>(lo[2], P[k * 3 + 2]); hi[2] = std::max<double>(hi[2], side ? P[k * 3 + 2] : -1e30);
+      }
+    }
+    if (lo[0] >= hi[0] || lo[1] >= hi[1]) for (auto& s : m.steps) if (s.t > 0 && !s.ref) for (int k = s.a; k <= s.b; k++) for (int i = 0; i < 3; i++) { lo[i] = std::min<double>(lo[i], P[k * 3 + i]); hi[i] = std::max<double>(hi[i], P[k * 3 + i]); }  // bare planfresing
+    if (lo[0] > hi[0] || lo[1] > hi[1]) return g;
+    g.box = true;
+    for (int i = 0; i < 2; i++) { g.b[i * 2] = std::floor(lo[i] - 2); g.b[i * 2 + 1] = std::ceil(hi[i] + 2); }
+    g.b[5] = face > -1e29 ? face + 1 : std::max(0.0, std::min(hi[2], 5.0));
+    g.b[4] = std::floor(std::min(lo[2], g.b[5] - 1));
+    return g;
+  }
   double rmax = 0, zmax = -1e30, zmin1 = 1e30, zmax2 = -1e30, rmax2 = 0, rface = 0;
   double zbore = 0, zfront = -1e30;  // dypeste boring og fresing, og lengst frem et annet verktøy enn stikkstålet har skåret
   std::vector<double> faceZ, partZ;   // planing, og flater som er stukket

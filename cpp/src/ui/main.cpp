@@ -208,6 +208,7 @@ void App::frameUI() {
   if (snipReq) { ImGui::OpenPopup("snipm"); snipReq = false; ImGui::SetNextWindowPos(ed().caretScreen); }
   if (ImGui::BeginPopup("snipm")) { ImGui::TextDisabled("%s", tr("Sett inn kodesnutt")); ImGui::Separator(); snipMenu(); ImGui::EndPopup(); }
   ImGui::End();
+  machPoll(glfwGetWindowAttrib((GLFWwindow*)window, GLFW_FOCUSED) == GLFW_TRUE);
   debugger();
   toolWindow();
   modelWindow();
@@ -274,6 +275,13 @@ void App::runTest() {
     }
     else if (cmd == "dlg") { if (arg == "cycle") cycleDlg(); else if (arg == "assist") openDlg(arg, {{"line", ed().cur.line}}); else if (arg.rfind("send ", 0) == 0) openDlg("send", {{"dest", std::atoi(arg.c_str() + 5)}}); else openDlg(arg); wait = 4; return; }
     else if (cmd == "ctl") { setCtl(cur(), arg); cur()->autoCtl = false; refresh(); }  // maskinen, som i statuslinjen
+    else if (cmd == "mach") {  // vinduet for maskiner: new id, navn …, save, import fil, err tekst …
+      const size_t k = arg.find(' ');
+      const bool ok = machTest(arg.substr(0, k), k == std::string::npos ? "" : arg.substr(k + 1));
+      std::fprintf(stderr, "%s maskin: %s\n", ok ? "OK" : "AVVIK", arg.c_str());
+      wait = 3; return;
+    }
+    else if (cmd == "ctlis") std::fprintf(stderr, "%s maskinen er %s\n", cur()->ctl == arg ? "OK" : "AVVIK", cur()->ctl.c_str());
     else if (cmd == "meas") { measMode(std::atoi(arg.c_str())); wait = 2; return; }
     else if (cmd == "click") { char ax[8] = ""; double a = 0, b = 0; if (std::sscanf(arg.c_str(), "%7s %lf %lf", ax, &a, &b) == 3) plot.clickAt(ax, a, b); wait = 3; return; }
     else if (cmd == "measis") { bool ok = !measOut.empty() && measOut[0].find(arg) != std::string::npos; std::fprintf(stderr, "%s måling: %s\n", ok ? "OK" : "AVVIK", measOut.empty() ? "ingen" : measOut[0].c_str()); }
@@ -559,7 +567,7 @@ void App::runTest() {
       const double gb = q ? q->base * 180 / PI : 1e9, gw = q ? q->dir * 180 / PI : 1e9;
       std::fprintf(stderr, "%s holder %.1f skjær %.1f\n", std::fabs(gb - b) < 0.6 && std::fabs(gw - w) < 0.6 ? "OK" : "AVVIK", gb, gw);
     }
-    else if (cmd == "guess") { if (sim && sim->m) { auto g = guessStock(*sim->m, &tdefs); Stock k; k.d = g.d; k.l = g.l; k.z = g.z; k.subL = g.subL; k.sub = g.hasSub; cur()->stock = k; plotExtra(); std::fprintf(stderr, "emne: d %.1f l %.1f z %.1f avstand %.1f\n", g.d, g.l, g.z, g.subL); } }
+    else if (cmd == "guess") { if (sim && sim->m) { auto g = guessStock(*sim->m, &tdefs); Stock k; if (g.box) suggestStock(k); else { k.d = g.d; k.l = g.l; k.z = g.z; k.subL = g.subL; k.sub = g.hasSub; } cur()->stock = k; plotExtra(); if (g.box) std::fprintf(stderr, "emne: X%.0f–%.0f Y%.0f–%.0f Z%.0f–%.0f\n", k.x0, k.x1, k.y0, k.y1, k.z0, k.z1); else std::fprintf(stderr, "emne: d %.1f l %.1f z %.1f avstand %.1f\n", g.d, g.l, g.z, g.subL); } }
     else if (cmd == "verts") {  // høyst så mange hjørner i vinduet: lange baner skal ligge ferdige på skjermkortet
       const int k = ImGui::GetIO().MetricsRenderVertices;
       std::fprintf(stderr, "%s vinduet: %d hjørner\n", k <= std::atoi(arg.c_str()) ? "OK" : "AVVIK", k);
@@ -738,8 +746,15 @@ int main(int argc, char** argv) {
   app.cfgDir = files::configDir();
   lang::english((const char*)en_json);
   bool test = std::find(args.begin(), args.end(), "--test") != args.end();
+  if (test) std::atexit([] { std::fprintf(stderr, "test: slutt\n"); });  // det siste programmet gjør. Står den i loggen, avsluttet programmet selv
   if (!test) setLanguage(app.O, systemLang());  // første start. Er det lagret innstillinger, bestemmer de
+  app.readMachines(true);
   app.loadSettings();
+  for (auto& f : app.machMoved) app.note(std::string(tr("En endret fil i mappen «standard» er flyttet opp og gjelder nå som egen maskin: ")) + f + ".");
+  if (!app.machErr.empty()) {  // på språket som er valgt
+    app.readMachines(true);
+    for (auto& e : app.machErr) app.note(tr("Maskinfilen ") + e.file + tr(" er ikke i bruk: ") + e.msg + ".");
+  }
   glfwWindowHint(GLFW_MAXIMIZED, app.O.winMax ? GLFW_TRUE : GLFW_FALSE);
   if (test) { app.O.winW = 1500; app.O.winH = 920; }
   GLFWwindow* win = glfwCreateWindow(app.O.winW, app.O.winH, "ChipHappens", nullptr, nullptr);

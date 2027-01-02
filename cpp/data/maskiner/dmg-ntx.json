@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "ntx",
+  "name": "DMG Mori NTX",
+  "maker": "DMG Mori",
+  "type": "turn-mill",
+  "note": {
+    "nb": "Tidene er anslått for NTX 1000/2000. M-kodene for fresespindelen er ikke bekreftet.",
+    "en": "The times are estimated for NTX 1000/2000. The M codes for the milling spindle are not confirmed."
+  },
+  "control": {
+    "dialect": "fanuc",
+    "gcode_system": "A",
+    "speed_limit": "G50",
+    "wait_m": [100, 197],
+    "axis_order": "XYZABC",
+    "tool_change_g361": true,
+    "peck_fraction": true
+  },
+  "axes": {"b_zero_angle": 90},
+  "spindles": {
+    "start": {"3": "main", "4": "main", "13": "tool", "14": "tool", "203": "sub", "204": "sub"},
+    "stop": {
+      "5": ["tool", "main"],
+      "205": "sub"
+    },
+    "tool_codes_known": false,
+    "select_main": 303,
+    "select_sub": 304,
+    "c_axis_off": [3, 4, 46, 246, 203, 204]
+  },
+  "time": {
+    "rapX": 50000,
+    "rapY": 40000,
+    "rapZ": 50000,
+    "rapB": 10800,
+    "rapC": 36000,
+    "accRap": 4.9,
+    "accFeed": 2,
+    "jdev": 0.02,
+    "minBlock": 1,
+    "rotFeed": 18000,
+    "toolChange": 6,
+    "turret": 1,
+    "spAccMill": 8000,
+    "spAccTurn": 1200,
+    "modeChange": 1.5,
+    "mCode": 0.25,
+    "bIndex": 0.8,
+    "extCall": 15,
+    "factor": 100
+  },
+  "chuck_inch": {"main": 12, "sub": 10},
+  "lookup": "NTX",
+  "snippets": [
+    {
+      "name": {"nb": "Sikker start", "en": "Safe start"},
+      "code": ["G21 G40 G80 G49 G99", "G18", "G53 X0. Y0.", "G53 Z0."]
+    },
+    {
+      "name": {"nb": "Parker og avslutt", "en": "Park and finish"},
+      "code": ["M5", "G53 X0. Y0.", "G53 Z0.", "M30"]
+    }
+  ]
+}

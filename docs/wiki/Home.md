@@ -2,7 +2,7 @@
 
 **English** · [Norsk](Forsiden.md)
 
-ChipHappens is an editor and simulator for NC programs for Mazak Integrex (SmoothAi), DMG Mori NTX, Fanuc lathes with C/Y and Mazak QuickTurn. Here you find every function, where it is, and how to use it. The wiki applies to version 2.10.
+ChipHappens is an editor and simulator for NC programs for lathes, turn-mills and milling machines from Mazak, DMG Mori, Okuma, Haas, Nakamura-Tome, DN Solutions and others with a Fanuc control. If your machine is missing, you can [make it yourself](Your-own-machines.md). Here you find every function, where it is, and how to use it. The wiki applies to version 2.15.
 
 **New here?** Start with [Getting started](Getting-started.md).
 
@@ -48,7 +48,7 @@ ChipHappens is an editor and simulator for NC programs for Mazak Integrex (Smoot
 
 ## Other
 
-[The window](The-window.md) · [Settings](Settings.md) · [Keyboard shortcuts](Keyboard-shortcuts.md) · [Limitations](Limitations.md)
+[The window](The-window.md) · [Your own machines](Your-own-machines.md) · [Settings](Settings.md) · [Keyboard shortcuts](Keyboard-shortcuts.md) · [Limitations](Limitations.md)
 
 > [!WARNING]
 > The simulation does not replace a prove-out on the machine. Check stock, work offsets and tools before you run.

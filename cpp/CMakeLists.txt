@@ -32,16 +32,16 @@ if(CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
   set(CMAKE_CXX_COMPILER_LAUNCHER ${CCACHE})
 endif()
 
-# Motor (ingen avhengigheter)
+# Motor (ingen avhengigheter utenom json.hpp til maskinfilene)
 file(GLOB ENGINE_SRC src/engine/*.cpp)
-add_library(ncengine STATIC ${ENGINE_SRC})
+add_library(ncengine STATIC ${ENGINE_SRC} gen/maskiner.cpp)
 target_include_directories(ncengine PUBLIC src/engine)
 add_executable(nccli tools/cli.cpp)
 target_link_libraries(nccli ncengine)
 
 # Emne, verktøy, modell, måling: alt i src/ui som ikke tegner noe. Deles av programmet og testene.
 # Nye filer uten ImGui/OpenGL legges til her, så kan de testes uten vindu.
-set(SOLID solid tri tools toolmesh cutsim model step cdt fixture measure checks loads textdoc textops settings files lang)
+set(SOLID solid tri tools toolmesh cutsim model step cdt fixture measure checks loads textdoc textops settings files lang machinedir)
 list(TRANSFORM SOLID PREPEND src/ui/)
 list(TRANSFORM SOLID APPEND .cpp)
 find_package(Threads REQUIRED)

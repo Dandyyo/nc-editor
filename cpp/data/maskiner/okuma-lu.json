@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "id": "okuma-lu",
+  "name": {"nb": "Okuma LU (to revolvere)", "en": "Okuma LU (two turrets)"},
+  "maker": "Okuma",
+  "type": "lathe",
+  "based_on": "okuma-lb",
+  "note": {
+    "nb": "Programmet oversetter OSP til det simuleringen kjenner: LAP (G81–G87), G71, G73, G74, G181–G184, CALL og variabler. Koder som ikke er med, gir en advarsel. Ikke prøvd mot en ekte maskin. G13 og G14 velger revolver, og P er ventekoden. Turtall og tider er anslått for LU3000 EX.",
+    "en": "The program translates OSP to what the simulation knows: LAP (G81–G87), G71, G73, G74, G181–G184, CALL and variables. Codes that are not included give a warning. Not tested against a real machine. G13 and G14 select the turret, and P is the waiting code. Speeds and times are estimated for the LU3000 EX."
+  },
+  "control": {"two_turrets_g109": true},
+  "chuck_inch": {"main": 10, "sub": 6},
+  "codes": [
+    {
+      "code": "G85",
+      "title": {"nb": "Grovdreiing (LAP)", "en": "Rough turning (LAP)"},
+      "help": {
+        "nb": "Grovdreier konturen N… mellom G81/G82 og G80. D er kuttdybden (diameter), U og W tillegget.",
+        "en": "Roughs the contour N… between G81/G82 and G80. D is the depth of cut (diameter), U and W the allowance."
+      },
+      "insert": "G85 NLAP1 D4. F0.3 U0.4 W0.1"
+    },
+    {
+      "code": "G87",
+      "title": {"nb": "Slettdreiing (LAP)", "en": "Finish turning (LAP)"},
+      "help": {"nb": "Kjører konturen N… én gang.", "en": "Runs the contour N… once."},
+      "insert": "G87 NLAP1"
+    },
+    {
+      "code": "G81",
+      "title": {"nb": "Kontur på langs, start", "en": "Contour start, longitudinal"},
+      "help": {"nb": "Etiketten foran er navnet på konturen.", "en": "The label in front is the name of the contour."},
+      "insert": "NLAP1 G81\nG0 X30.\nG1 Z-20. F0.15\nX50.\nG80"
+    },
+    {
+      "code": "G82",
+      "title": {"nb": "Kontur på tvers, start", "en": "Contour start, transverse"}
+    },
+    {
+      "code": "G80",
+      "title": {"nb": "Kontur slutt", "en": "Contour end"}
+    },
+    {
+      "code": "G71",
+      "title": {"nb": "Gjenging på langs", "en": "Longitudinal threading cycle"},
+      "help": {
+        "nb": "X er bunnen av gjengen, H gjengehøyden og D første kutt (begge som diameter), F stigningen.",
+        "en": "X is the root of the thread, H the thread height and D the first cut (both as diameter), F the pitch."
+      },
+      "insert": "G71 X28.16 Z-30. D0.6 H1.84 F1.5"
+    },
+    {
+      "code": "G73",
+      "title": {"nb": "Sporstikking", "en": "Grooving cycle"},
+      "help": {
+        "nb": "D er stikket før retrett (diameter) og K flytter til neste spor.",
+        "en": "D is the peck (diameter) and K moves to the next groove."
+      },
+      "insert": "G73 X30. Z-25. K2.5 D4. F0.08"
+    },
+    {
+      "code": "G74",
+      "title": {"nb": "Stikking og boring i enden", "en": "Face grooving and drilling cycle"},
+      "help": {"nb": "D er stikket før retrett.", "en": "D is the peck."},
+      "insert": "G74 X0. Z-40. D10. F0.15"
+    },
+    {
+      "code": "G75",
+      "title": {"nb": "Fas i G1", "en": "Chamfer in G1"},
+      "help": {"nb": "L er størrelsen.", "en": "L is the size."},
+      "insert": "G1 G75 X50. L1. F0.1"
+    },
+    {
+      "code": "G76",
+      "title": {"nb": "Radius i G1", "en": "Rounding in G1"},
+      "help": {"nb": "L er radien.", "en": "L is the radius."},
+      "insert": "G1 G76 X50. L1. F0.1"
+    },
+    {
+      "code": "G90",
+      "title": {"nb": "Absolutte mål", "en": "Absolute dimensions"}
+    },
+    {
+      "code": "G91",
+      "title": {"nb": "Inkrementelle mål", "en": "Incremental dimensions"}
+    },
+    {
+      "code": "G94",
+      "title": {"nb": "Mating per minutt", "en": "Feed per minute"}
+    },
+    {
+      "code": "G95",
+      "title": {"nb": "Mating per omdreining", "en": "Feed per revolution"}
+    },
+    {
+      "code": "G50",
+      "title": {"nb": "Turtallsgrense", "en": "Spindle speed limit"},
+      "insert": "G50 S2500"
+    },
+    {
+      "code": "G181",
+      "title": {"nb": "Boring med roterende verktøy", "en": "Drilling with a live tool"},
+      "help": {
+        "nb": "I er avstanden i ilgang mot X (diameter), K mot Z. D er stikket.",
+        "en": "I is the rapid distance towards X (diameter), K towards Z. D is the peck."
+      },
+      "insert": "G181 X80. Z-30. C0. K5. F100"
+    },
+    {
+      "code": "G180",
+      "title": {"nb": "Borsyklus av", "en": "Drilling cycle cancel"}
+    },
+    {
+      "code": "CALL",
+      "title": {"nb": "Underprogram", "en": "Subprogram"},
+      "help": {"nb": "Q er antall ganger.", "en": "Q is the number of times."},
+      "insert": "CALL O100"
+    },
+    {
+      "code": "RTS",
+      "title": {"nb": "Tilbake fra underprogram", "en": "Return from subprogram"}
+    },
+    {
+      "code": "M13",
+      "title": {"nb": "Roterende verktøy med klokken", "en": "M-tool spindle CW"},
+      "help": {"nb": "Turtallet står i SB.", "en": "The speed is given in SB."},
+      "insert": "SB=2000 M13"
+    },
+    {
+      "code": "M14",
+      "title": {"nb": "Roterende verktøy mot klokken", "en": "M-tool spindle CCW"},
+      "help": {"nb": "Turtallet står i SB.", "en": "The speed is given in SB."},
+      "insert": "SB=2000 M14"
+    },
+    {
+      "code": "M12",
+      "title": {"nb": "Roterende verktøy stopp", "en": "M-tool spindle stop"}
+    },
+    {
+      "code": "M110",
+      "title": {"nb": "C-akse på", "en": "C-axis joint"}
+    },
+    {
+      "code": "M109",
+      "title": {"nb": "C-akse av", "en": "C-axis joint cancel"}
+    },
+    {
+      "code": "M146",
+      "title": {"nb": "C-akse løs", "en": "C-axis unclamp"}
+    },
+    {
+      "code": "M147",
+      "title": {"nb": "C-akse låst", "en": "C-axis clamp"}
+    },
+    {
+      "code": "M55",
+      "title": {"nb": "Bakdokke tilbake", "en": "Tailstock retract"}
+    },
+    {
+      "code": "M56",
+      "title": {"nb": "Bakdokke frem", "en": "Tailstock advance"}
+    },
+    {
+      "code": "G13",
+      "title": {"nb": "Øvre revolver", "en": "Turret A"}
+    },
+    {
+      "code": "G14",
+      "title": {"nb": "Nedre revolver", "en": "Turret B"}
+    }
+  ]
+}

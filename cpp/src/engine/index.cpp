@@ -1,5 +1,6 @@
 #include "index.h"
 #include "i18n.h"
+#include "osp.h"
 
 #include <algorithm>
 #include <cstring>
@@ -19,7 +20,12 @@ static IndexP index0(const Doc& doc) {
   Index& ix = *ixp;
   ix.doc = &doc; ix.docId = doc.id; ix.docName = doc.name; ix.ctl = ctlOf(doc);
   ix.bl.reserve(doc.lines.size());
-  for (auto& t : doc.lines) ix.bl.push_back(parse(t));
+  const MachineDef& md = machineDef(ix.ctl);
+  if (md.osp) {
+    std::vector<OspNote> nt;
+    for (auto& t : ospLines(doc.lines, md.mill, md.g109, nt)) ix.bl.push_back(parse(t));
+    for (auto& x : nt) ix.probs.push_back({0, x.line, "advarsel", x.msg});
+  } else for (auto& t : doc.lines) ix.bl.push_back(parse(t));
   Prog* cur = nullptr;
   for (int i = 0; i < (int)ix.bl.size(); i++) {
     const Block& b = *ix.bl[i];
@@ -44,7 +50,7 @@ static IndexP index0(const Doc& doc) {
       ix.progs.push_back(std::move(p)); cur = &ix.progs.back();
     }
   }
-  const bool maz = machineDef(ix.ctl).mazatrol;
+  const bool maz = md.mazatrol;
   int dmax = maz ? 127 : 3;
   bool par = false; int inl = -9;
   for (auto& pr : ix.progs) {
@@ -97,11 +103,11 @@ IndexP indexLines(const std::vector<std::string>& ls) {
 namespace {
 struct Key { int id; long long ver; std::string ctl; const void* lines; };
 std::mutex mu;
-std::map<std::tuple<int, long long, std::string, const void*, size_t>, IndexP> cache;
+std::map<std::tuple<int, long long, std::string, const void*, size_t, int>, IndexP> cache;
 }  // namespace
 
 IndexP index(const Doc& d) {
-  auto k = std::make_tuple(d.id, d.ver, ctlOf(d), (const void*)&d, d.lines.size());
+  auto k = std::make_tuple(d.id, d.ver, ctlOf(d), (const void*)&d, d.lines.size(), machinesGen());
   {
     std::lock_guard<std::mutex> l(mu);
     auto it = cache.find(k);
@@ -157,7 +163,28 @@ bool findProg(const std::vector<IndexP>& all, const ProgId& o, const Index* firs
   return false;
 }
 
+// «detect» i maskinfilene: alle ordene i én av linjene skal finnes i programmet. Brukerens egne filer prøves først
+static std::string detectByFile(const std::vector<std::string>& lines) {
+  std::string all;
+  for (auto& m : machines()) for (auto& w : m.detect) {
+    if (all.empty()) for (auto& l : lines) { all += upper(l) + "\n"; if (all.size() > 4000000) break; }
+    bool ok = true;
+    for (size_t i = 0; ok && i < w.size();) { const size_t e = std::min(w.size(), w.find(' ', i)); if (e > i) ok = all.find(upper(w.substr(i, e - i))) != std::string::npos; i = e + 1; }
+    if (ok) return m.id;
+  }
+  return "";
+}
 std::string detect(const std::vector<std::string>& lines, const std::string& other) {
+  if (const std::string f = detectByFile(lines); !f.empty()) return f;
+  const bool set = knownMachine(other);
+  if (const int o = ospLooks(lines)) {  // Okuma: den valgte maskinen når den passer, ellers den første
+    if (set && machineDef(other).osp && machineDef(other).mill == (o == 2)) return other;
+    for (auto& m : machines()) if (m.osp && m.own && m.mill == (o == 2)) return m.id;
+    for (const char* id : {o == 2 ? "okuma-genos-m" : "okuma-lb"}) if (knownMachine(id)) return id;
+  }
+  // Kodene under skiller bare disse fire fra hverandre. Er en annen maskin valgt i innstillingene, gjelder den
+  if (set && normCtl(other) == other && other != "maz" && other != "ntx" && other != "fl" && other != "qt") return other;
+  int fr = 0, dr = 0;  // tegn på fresemaskin, og på at det ikke er en
   int n = 0, z = 0, q = 0, m6t = 0, m6 = 0, rev = 0, mt = 0, g681 = 0;
   for (auto& t : lines) {
     auto bp = parse(t);
@@ -166,6 +193,8 @@ std::string detect(const std::vector<std::string>& lines, const std::string& oth
       if (g == 3610 || g == 3620 || g == 835 || g == 836) n += 3;
       if (g == 681 || g == 691) g681++;
       if ((g >= 2700 && g <= 2940) || g == 1090 || g == 109) z += 2;
+      if (g == 430) fr |= 1;
+      if (g == 960 || g == 180 || g == 190 || g == 700 || g == 760 || (g >= 681 && g <= 693 && g != 690) || g == 434 || g == 435 || g == 541) dr++;
       if (g == 535 || g == 525 || g == 1221 || g == 1231) z += 2;
     }
     for (double m : b.M) {
@@ -182,7 +211,8 @@ std::string detect(const std::vector<std::string>& lines, const std::string& oth
         if (w.hasStatic() && w.dec && std::fmod(w.v, 1) != 0) tdec = true;
         if (!chg && !w.dec && w.e - w.s > 4) rev++;  // T0101: plass og korreksjon i revolveren
       }
-      if (w.L == 'B' && !call) mt++;
+      if (w.L == 'B' && !call) { mt++; dr++; }
+      if (w.L == 'Y' && !call) fr |= 2;
       if (std::strchr("XZUW", w.L)) ax = true;
     }
     if (chg && nt > 1) z += 2;
@@ -198,7 +228,9 @@ std::string detect(const std::vector<std::string>& lines, const std::string& oth
     if (m6t || (!rev && (m6 || mt))) return "maz";
     if (rev || normCtl(other) != "maz") return "qt";
   }
-  if (!other.empty() && other != "auto") return normCtl(other);
+  if (set || other == "lathe" || other == "mill" || other == "mazt") return normCtl(other);
+  // M6, G43 H og Y, og ingenting som hører til dreiing eller B-akse: en vanlig fresemaskin
+  if (m6 && fr == 3 && !dr && !z && !q && knownMachine("fanuc-mill")) return "fanuc-mill";
   return detectLathe(lines) ? "fl" : "maz";
 }
 bool detectLathe(const std::vector<std::string>& lines) {
@@ -224,8 +256,9 @@ std::map<int, std::vector<WaitCode>> waits(const Doc& d) {
   out[1]; out[2];
   std::string c = ctlOf(d);
   int h = 1;
+  const IndexP ix = machineDef(c).osp ? index(d) : nullptr;
   for (int line = 0; line < (int)d.lines.size(); line++) {
-    auto bp = parse(d.lines[line]);
+    auto bp = ix ? ix->bl[(size_t)line] : parse(d.lines[line]);
     const Block& b = *bp;
     if (machineDef(c).g109) {
       if (b.hasG(1090)) { auto l = b.word('L'); if (l && l->hasStatic() && l->v) h = (int)l->v; }

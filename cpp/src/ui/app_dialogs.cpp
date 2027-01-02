@@ -86,6 +86,8 @@ void App::cycleDlg(const std::string& g) {
   auto& C = data["cycles"];
   const std::string& ctl = cur()->ctl;
   int ci = 0, hs = -1;
+  while (ci < (int)C.size() && !cyc::fits(C[(size_t)ci], ctl)) ci++;
+  if (ci == (int)C.size()) { msg(tr("Syklusveiviseren har ingen sykluser for denne maskinen. Se kodene i oppslaget.")); return; }
   cyc::Vals vals;
   if (g.empty()) {
     auto& L = cur()->text.lines;
@@ -131,6 +133,7 @@ void App::dialogs() {
   if (dlg == "xform") { xformDlg(); return; }
   if (dlg == "toolr") { toolWin = true; dlg.clear(); ImGui::SetWindowFocus(tr("Verktøy i simuleringen")); return; }
   if (dlg == "snip") { snipDlg(); return; }
+  if (dlg == "mach") { machDlg(); return; }
   if (dlg == "hist") { histDlg(); return; }
   if (dlg == "job") { jobDlg(); return; }
   if (dlg == "assist") { assistDlg(); return; }
@@ -245,8 +248,9 @@ void App::dialogs() {
       std::set<std::string> seen;
       if (fresh() && (q.empty() || q[0] == '#'))
         for (auto& [k, v] : sim->ana->vars) { std::string t = v.n.str ? "#<" + v.n.name + ">" : "#" + std::to_string(v.n.n); if (startsWith(t, q) && seen.insert(t).second) out.push_back({t, v.note.empty() ? varInfo(v.n, sim->m->ctl) : v.note}); }
-      for (auto& g : data["ref"]) {
-        if (!lang::fits(g["t"], cur()->ctl)) continue;
+      std::vector<json> gr; if (auto o = lang::ownCodes(cur()->ctl)) gr.push_back(*o);
+      for (auto& g : data["ref"]) if (lang::fits(g["t"], cur()->ctl)) gr.push_back(g);
+      for (auto& g : gr) {
         for (auto& e : g["e"]) {
           std::string k = tr(e[0].get<std::string>());
           std::string k2 = k.size() > 2 && (k[0] == 'G' || k[0] == 'M') && k[1] == '0' ? k.substr(0, 1) + k.substr(2) : k;
@@ -295,10 +299,10 @@ void App::dialogs() {
           T.lang = lg ? "en" : "nb";
           ImGui::TextUnformatted(tr("Maskin når programmet ikke avslører den"));
           ImGui::SetNextItemWidth(-1);
-          std::string mn = T.mach == "auto" ? tr("Finn ut selv") : ctlName(T.mach);
+          std::string mn = !knownMachine(T.mach) ? std::string(tr("Finn ut selv")) : ctlName(T.mach);
           if (ImGui::BeginCombo("##mach", mn.c_str())) {
             if (ImGui::Selectable(tr("Finn ut selv"), T.mach == "auto")) T.mach = "auto";
-            for (auto& c : machines()) if (ImGui::Selectable(tr(c.name), T.mach == c.id)) T.mach = c.id;
+            machMenu(T.mach, T.mach);
             ImGui::EndCombo();
           }
           ImGui::TextUnformatted(tr("Tall uten desimalpunkt"));
@@ -336,7 +340,7 @@ void App::dialogs() {
           ImGui::TextUnformatted(tr("Maskin"));
           ImGui::SetNextItemWidth(-1);
           if (ImGui::BeginCombo("##tctl", ctlName(tctl).c_str())) {
-            for (auto& c : machines()) if (ImGui::Selectable(tr(c.name), tctl == c.id)) { T.time[tctl] = tc; tctl = c.id; tc = T.tm(tctl); }
+            if (std::string c; machMenu(tctl, c)) { T.time[tctl] = tc; tctl = c; tc = T.tm(tctl); }
             ImGui::EndCombo();
           }
           ImGui::PushTextWrapPos(0);
@@ -381,7 +385,7 @@ void App::dialogs() {
       ImGui::SetNextItemWidth(-1);
       std::string other;
       if (ImGui::BeginCombo("##lctl", ctlName(ctl).c_str())) {
-        for (auto& c : machines()) if (ImGui::Selectable(tr(c.name), ctl == c.id)) other = c.id;
+        machMenu(ctl, other);
         ImGui::EndCombo();
       }
       ImGui::TextDisabled(tr("Grensene lagres for hver maskin. Programmet som er åpent bruker %s."), ctlName(cur()->ctl).c_str());
@@ -392,7 +396,7 @@ void App::dialogs() {
       if (ImGui::BeginTable("lim", 3, ImGuiTableFlags_SizingStretchProp)) {
         ImGui::TableSetupColumn(tr("Akse"), 0, 1.3f); ImGui::TableSetupColumn(tr("Minimum")); ImGui::TableSetupColumn(tr("Maksimum"));
         ImGui::TableHeadersRow();
-        const char* AN[5] = {tr("X (diameter)"), "Y", "Z", tr("B (grader)"), tr("C (grader)")};
+        const char* AN[5] = {machineDef(ctl).mill ? "X" : tr("X (diameter)"), "Y", "Z", tr("B (grader)"), tr("C (grader)")};
         for (int k = 0; k < 5; k++) {
           ImGui::PushID(k);
           ImGui::TableNextRow(); ImGui::TableNextColumn();
@@ -518,7 +522,8 @@ void App::dialogs() {
       ImGui::PushTextWrapPos(0); ImGui::TextDisabled("%s", tr("GOTO, M98 H/Q, M99 P og P/Q i G70–G73 og G270–G273 oppdateres. Beregnede hopp (GOTO#1) må du kontrollere selv.")); ImGui::PopTextWrapPos();
       if (ImGui::Button(tr("Avbryt")) || ImGui::IsKeyPressed(ImGuiKey_Escape)) close();
       ImGui::SameLine();
-      if (priBtn(tr("Omnummerer"))) {
+      if (machineDef(cur()->ctl).osp) { ImGui::NewLine(); ImGui::TextWrapped("%s", tr("N er navnet på konturer og hopp i Okuma OSP, og kan ikke nummereres om her.")); }
+      else if (priBtn(tr("Omnummerer"))) {
         long long st = std::max(1LL, (long long)std::llround(N0(parseNum(a)) ? parseNum(a) : 10)), sp = std::max(1LL, (long long)std::llround(N0(parseNum(s)) ? parseNum(s) : 10));
         auto r = ops::renumber(cur()->text.lines, st, sp, mode == 0 ? "alle" : mode == 1 ? "fins" : "verktoy");
         if (r.last > 99999) { msg(tr("Ingenting er endret: N-numre har høyst fem sifre. Velg et mindre steg, eller bare linjer som har N."), 8); close(); }

@@ -29,7 +29,7 @@ The program follows the language of your system the first time it starts: Norweg
 The first time, the program opens some examples, so you can try it right away.
 
 1. Drag an NC program into the window, or press <kbd>Ctrl</kbd>+<kbd>O</kbd>.
-2. Check at the bottom of the window that the right machine is selected. The program guesses from the code. Choose it yourself if it is wrong.
+2. Check at the bottom of the window that the right machine is selected. The program guesses from the code. Choose it yourself if it is wrong. If your machine is not there, you can [make it](Your-own-machines.md).
 3. Open **Plot → Stock** and enter the raw stock. **Suggest from the program** gives you a starting point. Correct the dimensions to match the real stock, and press **Save**.
 4. Check that **Plot → Solid stock** is on.
 5. Open **Plot → Tools …** and see that the tools are read correctly. You should correct rows marked “guessed” or “unknown”.

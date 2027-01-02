@@ -115,6 +115,8 @@ SKRIPT = {  # navn: (mappe, skript). @ er filen
     'xform': ('w', integ + 'sel 13 17\ndlg xform\nwait 6\nwinshot @'),
     'sok': ('w', f"open {F['eksempel-ntx']}\nro\n" + integ + 'searchall M6\nwait 8\nwinshot @'),
     'mapper': ('w', f"mkdir\ndest Integrex_1 /mnt/mazak1\ndlg dests\nwait 8\nwinshot @".replace('mkdir\n', '')),
+    'maskiner': ('w', integ + 'dlg mach\nwait 6\nmach new fl\nmach navn ' + ('My lathe' if EN else 'Dreiebenken min') + '\nwait 6\nwinshot @'),
+    'maskinspindler': ('w', integ + 'dlg mach\nwait 6\nmach new dn-puma\nmach navn ' + ('My Puma' if EN else 'Pumaen min') + '\nmach tab 1\nwait 6\nwinshot @'),
     'innst': ('w', integ + 'dlg settings\nwait 8\nwinshot @'),
 }
 

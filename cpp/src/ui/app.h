@@ -13,6 +13,7 @@
 
 #include "../engine/analyze.h"
 #include "../engine/machine.h"
+#include "../engine/machines.h"
 #include "../../third_party/json/json.hpp"
 #include "cutsim.h"
 #include "editor.h"
@@ -33,7 +34,7 @@ struct Document {
   int prog = -1;      // linjen der programmet som simuleres, starter. -1: det første i filen
   std::string progO;  // O-nummeret til det, så det finnes igjen når linjene over endres
   int64_t mtime = -1;
-  std::string vk() const { return nc::isMT(ctl) ? "m" : "d"; }
+  std::string vk() const { return nc::machineDef(ctl).mill ? "f" : nc::isMT(ctl) ? "m" : "d"; }
 };
 
 struct SimResult {
@@ -51,6 +52,7 @@ struct SimResult {
 
 struct ToolSum { double t = 0, zmin = 1e300; };
 std::map<int, ToolSum> toolSums(const nc::Machine& m, int doc);  // per verktøylinje: tiden og laveste Z for alle gangene den er kjørt
+bool machMenu(const std::string& sel, std::string& out);  // maskinene under produsent. true når en er valgt
 bool beginModal(const char* title, bool open, float w, float h = 0);  // dialog midt i vinduet, aldri større enn vinduet. h = 0: så høy som innholdet
 
 struct Pane { EditorView ed; Document* d = nullptr; };
@@ -131,6 +133,11 @@ struct App {
   void askDisk(Document* d);  // filen er endret på disken: spør hva som skal gjelde
   void newDoc();
   void setCtl(Document* d, const std::string& c);
+  // maskinfilene (app_machines.cpp)
+  std::vector<nc::MachineError> machErr; std::vector<std::string> machMoved;
+  std::string machDir() const; void readMachines(bool first = false); void machLang(); void machPoll(bool focused);
+  void machDlg(); bool machSave(); void machImport(const std::string& path); void machDelete();
+  bool machTest(const std::string& c, const std::string& v);
   nc::Doc engineDoc(const Document& d) const;
   void changed(Document* d);
   void addRecent(const std::string& p);

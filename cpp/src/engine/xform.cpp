@@ -101,7 +101,7 @@ struct Job {
   const Word* An = nullptr;  // vinkelen i en linje med A eller ,A
   double gap = 0;          // veien i aksen som vinkelen gir (i radius)
 
-  Job(const Xform& q, IndexP i, int a, int b) : x(q), ix(std::move(i)), md(machineDef(q.ctl)), from(a), to(b) { t.la = md.sysA; }
+  Job(const Xform& q, IndexP i, int a, int b) : x(q), ix(std::move(i)), md(machineDef(q.ctl)), from(a), to(b) { t.la = md.sysA; if (md.mill) { t.dia = false; t.plane = t.plane0 = 17; } }
   double val(const Word& w) const {
     if (!w.hasStatic()) return NIL;
     if (w.dec || x.calc || w.comma) return w.v;
@@ -614,6 +614,10 @@ XformRes xform(const std::vector<std::string>& ls, int from, int to, const Xform
   const IndexP ix = indexLines(ls);
   Job J(x, ix, from, to);
   J.R.lines = ls;
+  if (machineDef(x.ctl).osp) {  // H, L, D, I og K betyr noe annet der
+    J.R.ok = false; J.R.skipped.push_back({from, tr("koden kan ikke regnes om for Okuma OSP")});
+    return std::move(J.R);
+  }
   if (x.kind == Xform::SCALE && !(std::min({x.k[0], x.k[1], x.k[2]}) > 0)) {  // en negativ faktor speiler, men bytter ikke G2/G3 og G41/G42
     J.R.ok = false; J.R.skipped.push_back({from, tr("faktoren må være større enn 0")});
     return std::move(J.R);

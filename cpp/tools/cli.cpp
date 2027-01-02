@@ -8,6 +8,8 @@
 
 #include "../src/engine/analyze.h"
 #include "../src/engine/machine.h"
+#include "../src/engine/machinefile.h"
+#include "../src/engine/osp.h"
 #include "../third_party/json/json.hpp"
 
 using json = nlohmann::json;
@@ -41,13 +43,32 @@ static void fillOpt(Opt& o, const json& j) {
 }
 
 int main(int argc, char** argv) {
-  const char* use = "bruk: nccli tilfelle.json [ut.json] | --file prog [--ctl maz|ntx|fl|qt] [--legacy] [--set navn=verdi] [--probs] [--tools]\n";
+const char* use =
+      "bruk: nccli tilfelle.json [ut.json]\n"
+      "      nccli --file prog [--ctl maskin] [--maskinfil fil.json]… [--legacy] [--set navn=verdi] [--probs] [--tools] [--bane] [--osp]\n"
+      "      nccli --maskiner [fil.json …]        list opp maskinene (og prøv egne maskinfiler)\n"
+      "      nccli --maskin id                    skriv ut maskinfilen til en standardmaskin\n";
   if (argc < 2 || std::string(argv[1]) == "--help" || std::string(argv[1]) == "-h") { std::fprintf(stderr, "%s", use); return 2; }
   std::string a1 = argv[1];
   if (a1 == "--grensetest") {  // les utenfor en vector: skal stoppes av grensesjekken (se CMakeLists.txt)
     std::vector<int> v(3);
     std::printf("grensesjekken virker ikke: %d\n", v[(size_t)argc + 6]);
     return 0;
+  }
+  auto slurp = [](const char* p, std::string& t) { std::ifstream f(p, std::ios::binary); if (!f) return false; std::stringstream ss; ss << f.rdbuf(); t = ss.str(); return true; };
+  auto base = [](std::string p) { const size_t k = p.find_last_of("/\\"); return k == std::string::npos ? p : p.substr(k + 1); };
+  std::vector<MachineText> own;
+  auto takeOwn = [&] { const auto e = loadMachines(own); for (auto& x : e) std::fprintf(stderr, "FEIL %s: %s\n", x.file.c_str(), x.msg.c_str()); return e.empty(); };
+  if (a1 == "--maskiner") {
+    for (int i = 2; i < argc; i++) { std::string t; if (!slurp(argv[i], t)) { std::fprintf(stderr, "finner ikke %s\n", argv[i]); return 1; } own.push_back({base(argv[i]), t}); }
+    const bool good = takeOwn();
+    for (auto& m : machines()) std::printf("%-22s %-16s %s%s\n", m.id.c_str(), m.maker.c_str(), m.name.c_str(), m.own ? "  (egen)" : "");
+    return good ? 0 : 1;
+  }
+  if (a1 == "--maskin") {
+    const std::string id = argc > 2 ? argv[2] : "";
+    for (auto& t : standardMachines()) { MachineFile f; std::string e; if (readMachineFile(t.file, t.text, f, e) && f.id == id) { std::printf("%s", t.text.c_str()); return 0; } }
+    std::fprintf(stderr, "ukjent maskin %s\n", id.c_str()); return 2;
   }
   if (a1 == "--file") {  // rask kjøring av en fil med tidsrapport
     if (argc < 3) { std::fprintf(stderr, "%s", use); return 2; }
@@ -60,7 +81,7 @@ int main(int argc, char** argv) {
     std::string ctl = "";
     Opt o;
     std::vector<std::string> sets;
-    bool showProbs = false, showTools = false;
+    bool showProbs = false, showTools = false, path = false, osp = false;
     for (int i = 3; i < argc; i++) {
       std::string k = argv[i];
       bool more = i + 1 < argc;
@@ -69,8 +90,12 @@ int main(int argc, char** argv) {
       else if (k == "--set" && more) { sets.push_back(argv[++i]); }
       else if (k == "--probs") showProbs = true;
       else if (k == "--tools") showTools = true;
+      else if (k == "--bane") path = true;
+      else if (k == "--osp") osp = true;
+      else if (k == "--maskinfil" && more) { std::string mt; if (!slurp(argv[++i], mt)) { std::fprintf(stderr, "finner ikke %s\n", argv[i]); return 1; } own.push_back({base(argv[i]), mt}); }
       else { std::fprintf(stderr, "ukjent valg %s\n%s", k.c_str(), use); return 2; }
     }
+    if (!own.empty() && !takeOwn()) return 1;
     if (!ctl.empty() && !knownMachine(ctl)) { std::fprintf(stderr, "ukjent maskin %s. Kjenner:", ctl.c_str()); for (auto& m : machines()) std::fprintf(stderr, " %s", m.id.c_str()); std::fprintf(stderr, "\n"); return 2; }
     d.ctl = ctl.empty() ? detect(d.lines, "auto") : ctl; d.lathe = true;
     o.tm = timeDefaults(d.ctl);
@@ -95,6 +120,8 @@ int main(int argc, char** argv) {
     std::printf("mating  %s\nilgang  %s\ngjenging %s\n", mm(m.tsum.cut).c_str(), mm(m.tsum.rapid).c_str(), mm(m.tsum.thread).c_str());
     for (int k = 0; k < TK_N; k++) std::printf("%-24s %s\n", TIME_KIND_NAMES[k], mm(m.tsum.kind[k]).c_str());
     if (showProbs) for (auto& p : m.probs) std::printf("%-9s linje %-6d %s\n", p.sev.c_str(), p.line + 1, p.msg.c_str());
+    if (osp) { std::vector<OspNote> nt; const auto& md = machineDef(d.ctl); for (auto& x : ospLines(d.lines, md.mill, md.g109, nt)) std::printf("%s\n", x.c_str()); }
+    if (path) for (auto& s : m.steps) std::printf("%4d  %s  %10s %10s %10s  C%s F%s S%s%s\n", s.line + 1, s.t == 0 ? "G0 " : s.t == 1 ? "G1 " : s.t == 2 ? "G2 " : s.t == 3 ? "G3 " : "G32", fmt(m.pts[(size_t)s.b * 3], 3).c_str(), fmt(m.pts[(size_t)s.b * 3 + 1], 3).c_str(), fmt(m.pts[(size_t)s.b * 3 + 2], 3).c_str(), fmt(s.C, 3).c_str(), fmt(s.F, 4).c_str(), fmt(s.S, 1).c_str(), s.mill ? " fres" : "");
     if (showTools)
       for (auto& t : m.tools) std::printf("T%-8s l.%-6d mating %s ilgang %s annet %s\n", fmt(t.T).c_str(), t.line + 1, mm(t.cut).c_str(), mm(t.rap).c_str(), mm(t.other).c_str());
     return 0;

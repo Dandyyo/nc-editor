@@ -13,3 +13,12 @@ with open('gen/embedded.cpp', 'w') as c:
         b = open(p, 'rb').read()
         if n.endswith('_json'): b += b'\0'
         c.write(f'alignas(16) const unsigned char {n}[] = {{' + ','.join(str(x) for x in b) + f'}};\nconst unsigned int {n}_len = {len(b)};\n')
+
+# Standardmaskinene: én fil hver i data/maskiner. De hører til motoren, så nccli og testene har dem også
+M = sorted(f for f in os.listdir('data/maskiner') if f.endswith('.json'))
+with open('gen/maskiner.h', 'w') as h:
+    h.write('#pragma once\nstruct Maskinfil { const char* navn; const unsigned char* data; unsigned int len; };\nextern const Maskinfil maskinfiler[];\nextern const int maskinfiler_n;\n')
+with open('gen/maskiner.cpp', 'w') as c:
+    c.write('#include "maskiner.h"\n')
+    for i, f in enumerate(M): c.write(f'static const unsigned char m{i}[] = {{' + ','.join(map(str, open('data/maskiner/' + f, 'rb').read())) + '};\n')
+    c.write('const Maskinfil maskinfiler[] = {\n' + ''.join(f'    {{"{f}", m{i}, sizeof m{i}}},\n' for i, f in enumerate(M)) + f'}};\nconst int maskinfiler_n = {len(M)};\n')

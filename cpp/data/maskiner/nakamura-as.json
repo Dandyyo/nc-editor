@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "nakamura-as",
+  "name": "Nakamura-Tome AS",
+  "maker": "Nakamura-Tome",
+  "type": "lathe",
+  "based_on": "nakamura-wt",
+  "note": {
+    "nb": "Én revolver. M-kodene for roterende verktøy er ikke kjent og må legges inn. Turtall og tider er anslått for AS-200.",
+    "en": "One turret. The M codes for live tools are not known and must be filled in. Speeds and times are estimated for the AS-200."
+  },
+  "control": {
+    "wait_m": []
+  },
+  "spindles": {
+    "max_rpm": {"tool": 6000, "main": 4500, "sub": 0}
+  },
+  "time": {"rapX": 20000, "rapZ": 24000},
+  "chuck_inch": {"main": 8, "sub": 6},
+  "codes": []
+}
