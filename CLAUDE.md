@@ -39,7 +39,7 @@ Runner kjører hele testsettet, bygger, fletter, lager utgivelsen `vX.Y.Z`, legg
 - `testdata/privat/` – `integrex-test.eia` og `Test.STEP` (eller `Test.stl`). Mangler de, hopper testene over dem.
 
 ## Maskinfiler
-Bestemt av Daniel 1.1.2027: hver maskin har sin egen fil, i en mappe programmet leser og lister opp selv, og brukere uten programmering skal kunne lage sine egne.
+Bestemt av Daniel 2.1.2027: hver maskin har sin egen fil, i en mappe programmet leser og lister opp selv, og brukere uten programmering skal kunne lage sine egne.
 - `cpp/data/maskiner/*.json` er standardmaskinene, bygget inn med `tools/embed.py`. Brukerens egne ligger i `maskiner` ved siden av innstillingene, og `machinedir::sync` skriver kopier av standardmaskinene i undermappen `standard`.
 - `machinefile.cpp`: `fields()` er den eneste listen over feltene, brukt både til lesing og skriving. Nytt felt: én linje der, feltet i vinduet (`app_machines.cpp`) og i tabellene i `docs/wiki/Egne-maskiner.md` og `Your-own-machines.md`.
 - `osp.cpp` oversetter Okuma linje for linje til Fanuc før tolking. Linjetallet må være likt, for alt annet peker på linjene.

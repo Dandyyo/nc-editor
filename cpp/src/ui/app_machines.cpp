@@ -154,7 +154,12 @@ void tabGeneral() {
   row(tr("Type"));
   int t = d.mill ? 2 : d.mt ? 1 : 0;
   if (ImGui::Combo("##type", &t, trList("Dreiebenk\0Turn-mill med B-akse\0Fresemaskin\0"))) {
+    const bool was = d.mill;
     d.mill = t == 2; d.mt = t == 1;
+    if (was && !d.mill) {  // fresemaskinen har bare én spindel. På dreiebenken er M3 og M4 hovedspindelen til noe annet er valgt
+      for (auto& x : d.spin) if (x.second == 0) x.second = -1;
+      for (size_t i = 0, n = d.stop.size(); i < n; i++) if (!d.stops(d.stop[i].first, 1)) d.stop.push_back({d.stop[i].first, 1});
+    }
     if (d.mill) { d.sysA = false; for (auto& s : d.spin) s.second = 0; for (auto& s : d.stop) s.second = 0; }
     else if (d.osp) d.sysA = true;
   }
