@@ -18,6 +18,7 @@ static std::string cls(const std::string& t) {
 bool fits(const std::string& t, const std::string& c) {
   const std::string k = cls(t);
   const nc::MachineDef& m = nc::machineDef(c);
+  if (m.osp && (t.rfind("Macro B", 0) == 0 || t.rfind("Variabler", 0) == 0)) return false;  // Okuma har V1 og CALL i stedet
   return k.empty() || k == "=" + m.ref || (!m.osp && k == (m.sysA ? "d" : "f"));  // på Okuma betyr G71, G85 og flere noe annet
 }
 void english(const char* text) {

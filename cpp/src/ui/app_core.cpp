@@ -79,6 +79,7 @@ void App::setLang(const std::string& l) {
   gen++;
   if (worker.joinable()) worker.join();
   setLanguage(O, l);
+  machLang();
   clearParseCache(); clearIndexCache();
   simCache.clear(); simOrder.clear(); cutKey.clear(); posKey.clear(); modelKey.clear();
   msgText.clear(); findInfo.clear(); allInfo.clear(); dbgMsg.clear();

@@ -135,7 +135,7 @@ struct App {
   void setCtl(Document* d, const std::string& c);
   // maskinfilene (app_machines.cpp)
   std::vector<nc::MachineError> machErr; std::vector<std::string> machMoved;
-  std::string machDir() const; void readMachines(bool first = false); void machPoll(bool focused);
+  std::string machDir() const; void readMachines(bool first = false); void machLang(); void machPoll(bool focused);
   void machDlg(); bool machSave(); void machImport(const std::string& path); void machDelete();
   bool machTest(const std::string& c, const std::string& v);
   nc::Doc engineDoc(const Document& d) const;

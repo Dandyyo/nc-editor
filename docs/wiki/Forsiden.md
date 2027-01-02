@@ -2,7 +2,7 @@
 
 **Norsk** · [English](Home.md)
 
-ChipHappens er en editor og simulator for NC-programmer til Mazak Integrex (SmoothAi), DMG Mori NTX, Fanuc dreiebenk med C/Y og Mazak QuickTurn. Her står hver funksjon, hvor du finner den, og hvordan du bruker den. Wikien gjelder versjon 2.10.
+ChipHappens er en editor og simulator for NC-programmer til dreiebenker, turn-mill og fresemaskiner fra blant andre Mazak, DMG Mori, Okuma, Haas, Nakamura-Tome og DN Solutions, og andre med Fanuc-styring. Mangler maskinen din, kan du [lage den selv](Egne-maskiner.md). Her står hver funksjon, hvor du finner den, og hvordan du bruker den. Wikien gjelder versjon 2.15.
 
 **Ny her?** Begynn med [Kom i gang](Kom-i-gang.md).
 
@@ -48,7 +48,7 @@ ChipHappens er en editor og simulator for NC-programmer til Mazak Integrex (Smoo
 
 ## Annet
 
-[Vinduet](Vinduet.md) · [Innstillinger](Innstillinger.md) · [Hurtigtaster](Hurtigtaster.md) · [Begrensninger](Begrensninger.md)
+[Vinduet](Vinduet.md) · [Egne maskiner](Egne-maskiner.md) · [Innstillinger](Innstillinger.md) · [Hurtigtaster](Hurtigtaster.md) · [Begrensninger](Begrensninger.md)
 
 > [!WARNING]
 > Simuleringen erstatter ikke innkjøring på maskinen. Kontroller emne, nullpunkt og verktøy før du kjører.

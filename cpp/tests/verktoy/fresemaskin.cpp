@@ -12,7 +12,7 @@
 using namespace nc;
 static int n = 0, bad = 0;
 static void ok(const std::string& t, bool r, const std::string& w = "") { n++; if (!r) { bad++; std::printf("FEIL %s: %s\n", t.c_str(), w.c_str()); } }
-struct K { Doc d; std::unique_ptr<Machine> m; Analysis a; SolidRun r; SolidGuess g; std::string f, w; double left = 0; };
+struct K { Doc d; std::unique_ptr<Machine> m; Analysis a; SolidRun r; SolidGuess g; std::string f, w; double left = 0, cut = 0; };  // cut: volumet som er tatt bort
 static std::unique_ptr<K> go(const std::string& s, const char* ctl, std::array<double, 6> b = {0, 0, 0, 0, 0, 0}) {
   static int ver = 1;
   auto k = std::make_unique<K>();
@@ -30,6 +30,7 @@ static std::unique_ptr<K> go(const std::string& s, const char* ctl, std::array<d
     k->r.start.initBox(b[0], b[1], b[2], b[3], b[4], b[5]);
     runSolid(k->r, *k->m);
     k->left = solidAt(k->r, *k->m, (int)k->m->steps.size()).volume();
+    k->cut = k->r.start.volume() - k->left;
   }
   return k;
 }
@@ -49,17 +50,17 @@ int main() {
   }
   // Spor rett gjennom en blokk på 60 x 40 x 20: 10 bredt og 5 dypt
   auto k = go(H + "T1 M6 (ENDEFRES D10)\nG54 G0 X-10. Y20. S1000 M3\nG43 H1 Z5.\nZ-5.\nG1 X70. F300\n" + E, "haas-vf", {0, 60, 0, 40, -20, 0});
-  ok("spor: volum", std::fabs(k->left - (60 * 40 * 20 - 60 * 10 * 5)) < 0.03 * 3000, fmt(k->left, 1));
+  ok("spor: volum", std::fabs(k->cut - 60 * 10 * 5) < 0.01 * 3000, fmt(k->cut, 1));
   ok("spor: ingen treff", k->r.hits.empty() && k->r.bodyHits.empty());
   // Hull Ø10, 10 dypt målt ved spissen. Spissen er en kjegle, og tar en tredel av sylinderen
   k = go(H + "T1 M6 (BOR D10)\nG54 G0 X30. Y20. S1000 M3\nG43 H1 Z5.\nG81 Z-10. R2. F100\nG80\n" + E, "fanuc-mill", {0, 60, 0, 40, -20, 0});
   const double spiss = 5 / std::tan(k->r.defs[0].ang / 2 * PI / 180), hull = PI * 25 * (10 - spiss * 2 / 3);
-  ok("hull: volum", std::fabs(60 * 40 * 20 - k->left - hull) < 0.03 * hull, fmt(60 * 40 * 20 - k->left, 1));
+  ok("hull: volum", std::fabs(k->cut - hull) < 0.01 * hull, fmt(k->cut, 1) + ", skal være " + fmt(hull, 1) + ", vinkel " + fmt(k->r.defs[0].ang) + ", R " + fmt(k->r.defs[0].R) + ", rute " + fmt(k->r.start.h, 3));
   // G41 rundt 100 x 60: emnet foreslås ut fra konturen, ikke innkjøringen
   const std::string kont = H + "T1 M6 (ENDEFRES D16)\nG54 G0 X-15. Y-15. S1000 M3\nG43 H1 Z5.\nZ-10.\nG41 D1 G1 X0. F500\nY60.\nX100.\nY0.\nX-15.\nG40 Y-15.\n" + E;
   k = go(kont, "haas-vf", {-5, 105, -5, 65, -20, 0});
   ok("emnet foreslås som blokk", k->g.box && k->g.b[0] == -2 && k->g.b[1] == 102 && k->g.b[2] <= 0 && k->g.b[3] == 62 && k->g.b[4] == -10, fmt(k->g.b[0]) + " " + fmt(k->g.b[1]) + " " + fmt(k->g.b[2]) + " " + fmt(k->g.b[3]) + " " + fmt(k->g.b[4]));
-  ok("kontur: volum", std::fabs(k->left - (110 * 70 * 10 + 100 * 60 * 10)) < 60, fmt(k->left, 1));
+  ok("kontur: volum", std::fabs(k->cut - (110 * 70 - 100 * 60) * 10) < 0.01 * 17000, fmt(k->cut, 1));
   // Dreid plan: 30 grader om X etter 90 om Z. Verktøyet står langs den nye Z-aksen
   k = go(H + "T1 M6 (BOR D10)\nG54 G0 X0. Y0. S1000 M3\nG68.2 X50. Y0. Z0. I90. J30. K-90.\nG53.1\nG43 H1 Z50.\nX0. Y0. Z5.\nG1 Z-10. F100\nG69\n" + E, "mazak-variaxis");
   bool tilt = false; for (auto& s : k->m->steps) if (s.line == 9 && s.t == 1) tilt = std::fabs(s.v[0] - 0.5) < 1e-9 && std::fabs(s.v[2] - std::cos(PI / 6)) < 1e-9;

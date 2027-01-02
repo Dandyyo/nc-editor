@@ -35,6 +35,7 @@
 - [Transfer](Transfer-to-machine.md)
 
 **Other**
+- [Your own machines](Your-own-machines.md)
 - [Settings](Settings.md)
 - [Keyboard shortcuts](Keyboard-shortcuts.md)
 - [Limitations](Limitations.md)
@@ -78,6 +79,7 @@
 - [Overføring](Overføring-til-maskin.md)
 
 **Annet**
+- [Egne maskiner](Egne-maskiner.md)
 - [Innstillinger](Innstillinger.md)
 - [Hurtigtaster](Hurtigtaster.md)
 - [Begrensninger](Begrensninger.md)

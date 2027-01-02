@@ -8,6 +8,10 @@ The simulation does not replace a prove-out on the machine. This is worth knowin
 - **The milling head and the turret** are not included in the collision check.
 - **Chuck and jaws** have typical catalogue dimensions until you correct them.
 - **Thread milling** is shown without the thread form.
+- **The machines** other than Integrex are made from manuals and data sheets, and have not been tested against real machines. See [Your own machines](Your-own-machines.md).
+- **Siemens, Heidenhain and Mazatrol** (conversational programs) cannot be read.
+- **Milling machines:** tables that turn or tilt (A, B and C) are not simulated. The program warns you.
+- **Okuma OSP** is translated before the simulation. Codes that are not included give a warning. Move, mirror, renumbering and the like are turned off.
 - **The time** is calibrated for Integrex only.
 - **A line with only an angle** (`A` or `,A` without X and Z, where the next line gives the intersection) is not calculated. The program warns you.
 - **Mazak:** rotation of the work offset with G92.5 and mirroring of the B axis (M93) are not simulated. The program warns you.

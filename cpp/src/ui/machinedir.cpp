@@ -20,8 +20,8 @@ static std::string sum(const std::string& t) {  // FNV-1a
   return b;
 }
 static std::string stamped(const std::string& t) {
-  return HEAD + sum(t) + "\n// Følger med programmet og oppdateres av det. Lag din egen under Innstillinger > Maskiner, eller kopier filen til mappen over og gi den en ny id.\n"
-         "// Ships with the program and is updated by it. Make your own under Settings > Machines, or copy this file to the folder above and give it a new id.\n" + t;
+  return HEAD + sum(t) + "\n// Følger med programmet og oppdateres av det. Lag din egen under Vis > Maskiner, eller kopier filen til mappen over og gi den en ny id.\n"
+         "// Ships with the program and is updated by it. Make your own under View > Machines, or copy this file to the folder above and give it a new id.\n" + t;
 }
 // Teksten uten hodet. ours: ingen har endret den siden programmet skrev den
 static std::string body(const std::string& t, bool& ours) {

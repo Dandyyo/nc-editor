@@ -1162,6 +1162,14 @@ void App::snipMenu() {
     if (ImGui::MenuItem(nm.c_str(), sc.empty() ? tr("alle") : nullptr)) insertSnippet(s.value("text", ""));
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) { ImGui::BeginTooltip(); ImGui::PushFont(fMono, 0); ImGui::TextUnformatted(s.value("text", "").c_str()); ImGui::PopFont(); ImGui::EndTooltip(); }
   }
+  // Er listen endret av brukeren, står ikke snuttene til nye maskiner i den. De hentes fra maskinfilen
+  if (d && std::none_of(O.snippets.begin(), O.snippets.end(), [&](const json& s) { return s.value("ctl", "") == c; }))
+    for (auto& [n, t] : machineDef(c).snippets) {
+      any = true;
+      const std::string code = i18n::comments(t);
+      if (ImGui::MenuItem(tr(n))) insertSnippet(code);
+      if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) { ImGui::BeginTooltip(); ImGui::PushFont(fMono, 0); ImGui::TextUnformatted(code.c_str()); ImGui::PopFont(); ImGui::EndTooltip(); }
+    }
   if (!any) ImGui::TextDisabled("%s", tr("Ingen snutter for denne maskinen"));
   ImGui::Separator();
   if (ImGui::MenuItem(tr("Lagre merket kode som snutt …"), nullptr, false, ed().hasSel())) openDlg("snip", {{"new", ed().selText()}});
@@ -1188,8 +1196,12 @@ void App::snipDlg() {
   float H = ImGui::GetContentRegionAvail().y - 44 * scale;
   ImGui::BeginChild("l", ImVec2(250 * scale, H), ImGuiChildFlags_Borders);
   const std::vector<std::array<std::string, 2>> CN = [] { std::vector<std::array<std::string, 2>> v{{"", tr("Alle maskiner")}}; for (auto& m : machines()) v.push_back({m.id, tr(m.name)}); return v; }();
+  static bool allM = false;
+  ImGui::Checkbox(tr("Vis alle maskiner"), &allM);
+  ImGui::Separator();
   for (int i = 0; i < (int)O.snippets.size(); i++) {
     std::string c = O.snippets[i].value("ctl", "");
+    if (!allM && i != sel && !c.empty() && cur() && c != cur()->ctl) continue;
     std::string lb = tr(O.snippets[i].value("name", "?"));
     for (auto& x : CN) if (c == x[0] && !c.empty()) lb += std::string("  ·  ") + x[1];
     ImGui::PushID(i);

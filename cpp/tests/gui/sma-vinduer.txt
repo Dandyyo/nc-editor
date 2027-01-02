@@ -20,6 +20,11 @@ wait 4
 dlgfits
 winshot @UT@/stock.png
 close
+dlg mach
+wait 4
+dlgfits
+winshot @UT@/mach.png
+close
 dlg renum
 wait 4
 dlgfits

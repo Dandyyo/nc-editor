@@ -9,7 +9,7 @@ A code snippet is code you use often, for example a safe start or a program end.
 1. Put the cursor where the code should go.
 2. Press <kbd>Ctrl</kbd>+<kbd>J</kbd>, and choose the snippet. Hold the pointer over the name to see the code first.
 
-You only see the snippets for the machine the program is set to, and those that apply to all machines.
+You only see the snippets for the machine the program is set to, and those that apply to all machines. Snippets can also be in the [machine file](Your-own-machines.md).
 
 ## Making your own
 

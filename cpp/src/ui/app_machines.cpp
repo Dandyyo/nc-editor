@@ -65,6 +65,7 @@ void App::readMachines(bool first) {
   simCache.clear(); simOrder.clear(); cutKey.clear(); posKey.clear();
   refresh(true);
 }
+void App::machLang() { machErr = loadMachines(loaded); }
 void App::machPoll(bool has) {
   static bool had = true;
   if (has && !had && !look) {
@@ -190,11 +191,11 @@ void tabSpindle() {
     int r = d.spin[i].second + 1; ImGui::SetNextItemWidth(W0 * 30);
     if (ImGui::Combo("##r", &r, roles())) d.spin[i].second = r - 1;
     if (ImGui::IsItemHovered() && d.spin[i].second < 0) ImGui::SetTooltip("%s", tr("Roterende verktøy når C-aksen er på, ellers hovedspindelen"));
-    ImGui::SameLine(); if (ImGui::SmallButton(tr("Fjern"))) del = (int)i;
+    ImGui::SameLine(); if (ImGui::Button(tr("Fjern"))) del = (int)i;
     ImGui::PopID();
   }
   if (del >= 0) d.spin.erase(d.spin.begin() + del);
-  if (ImGui::SmallButton(tr("Legg til startkode"))) d.spin.push_back({0, d.mill ? 0 : 1});
+  if (ImGui::Button(tr("Legg til startkode"))) d.spin.push_back({0, d.mill ? 0 : 1});
   ImGui::SeparatorText(tr("M-koder som stopper en spindel"));
   del = -1;
   const char* R = trList("Roterende verktøy\0Hovedspindel\0Andre spindel\0");
@@ -203,11 +204,11 @@ void tabSpindle() {
     ImGui::SetNextItemWidth(W0 * 9); mInput("##m", d.stop[i].first); ImGui::SameLine();
     int r = d.stop[i].second; ImGui::SetNextItemWidth(W0 * 30);
     if (ImGui::Combo("##r", &r, R)) d.stop[i].second = r;
-    ImGui::SameLine(); if (ImGui::SmallButton(tr("Fjern"))) del = (int)i;
+    ImGui::SameLine(); if (ImGui::Button(tr("Fjern"))) del = (int)i;
     ImGui::PopID();
   }
   if (del >= 0) d.stop.erase(d.stop.begin() + del);
-  if (ImGui::SmallButton(tr("Legg til stoppkode"))) d.stop.push_back({0, d.mill ? 0 : 1});
+  if (ImGui::Button(tr("Legg til stoppkode"))) d.stop.push_back({0, d.mill ? 0 : 1});
   ImGui::Spacing();
   if (!table("s")) return;
   row(tr("Høyeste turtall, roterende verktøy"), tr("Programmet varsler når koden ber om mer. 0 = ikke kontroller.")); ImGui::InputDouble("##s0", &d.smax[0], 0, 0, "%.0f");
@@ -356,7 +357,9 @@ bool App::machTest(const std::string& c, const std::string& v) {  // bare for te
   else if (c == "navn") E.d.name = v;
   else if (c == "rapx") E.d.time.rapX = parseNum(v);
   else if (c == "save") return machSave();
+  else if (c == "nosave") return !machSave() && E.err.find(v) != std::string::npos;
   else if (c == "import") { E.err.clear(); machImport(v); return E.err.empty(); }
+  else if (c == "write") { std::string e; const size_t k = v.find(' '); return machinedir::save(machDir(), v.substr(0, k), v.substr(k + 1), e); }  // som om noen la en fil i mappen
   else if (c == "delete") machDelete();
   else if (c == "read") readMachines();
   else if (c == "is") return E.d.id == v;
